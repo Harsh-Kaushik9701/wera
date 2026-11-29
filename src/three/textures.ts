@@ -47,7 +47,126 @@ export function cardboardTexture(seed = 7, from = '#c09062', to = '#a97a4e') {
     g.fillStyle = 'rgba(255,255,255,0.025)';
     g.fillRect(0, y, 512, 3);
   }
+  // scuffs and handling marks
+  for (let i = 0; i < 7; i++) {
+    const x = r() * 512;
+    const y = r() * 512;
+    const rad = 20 + r() * 60;
+    const sg = g.createRadialGradient(x, y, 0, x, y, rad);
+    sg.addColorStop(0, `rgba(70,45,20,${0.05 + r() * 0.06})`);
+    sg.addColorStop(1, 'rgba(70,45,20,0)');
+    g.fillStyle = sg;
+    g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  // darker, worn edges (every face of a box gets this frame)
+  const edge = (x0: number, y0: number, x1: number, y1: number) => {
+    const eg = g.createLinearGradient(x0, y0, x1, y1);
+    eg.addColorStop(0, 'rgba(60,38,16,0.28)');
+    eg.addColorStop(1, 'rgba(60,38,16,0)');
+    return eg;
+  };
+  g.fillStyle = edge(0, 0, 0, 26);
+  g.fillRect(0, 0, 512, 26);
+  g.fillStyle = edge(0, 512, 0, 486);
+  g.fillRect(0, 486, 512, 26);
+  g.fillStyle = edge(0, 0, 26, 0);
+  g.fillRect(0, 0, 26, 512);
+  g.fillStyle = edge(512, 0, 486, 0);
+  g.fillRect(486, 0, 26, 512);
   return toTexture(c);
+}
+
+/** Grey-scale relief for cardboard (fibres + corrugation flutes) — used as a bump map. */
+export function cardboardBump(seed = 5) {
+  const [c, g] = canvas(512, 512);
+  g.fillStyle = '#808080';
+  g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 9) {
+    const fg = g.createLinearGradient(0, y, 0, y + 9);
+    fg.addColorStop(0, 'rgba(255,255,255,0.10)');
+    fg.addColorStop(0.5, 'rgba(0,0,0,0.10)');
+    fg.addColorStop(1, 'rgba(255,255,255,0.10)');
+    g.fillStyle = fg;
+    g.fillRect(0, y, 512, 9);
+  }
+  const r = rand(seed);
+  for (let i = 0; i < 5000; i++) {
+    g.fillStyle = r() > 0.5 ? `rgba(255,255,255,${r() * 0.25})` : `rgba(0,0,0,${r() * 0.25})`;
+    g.fillRect(r() * 512, r() * 512, 1 + r() * 2, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 4;
+  return t;
+}
+
+/** Pale pine wood for the pallet. */
+export function woodTexture(seed = 9) {
+  const [c, g] = canvas(512, 128);
+  g.fillStyle = '#c9a36e';
+  g.fillRect(0, 0, 512, 128);
+  const r = rand(seed);
+  for (let i = 0; i < 60; i++) {
+    const y = r() * 128;
+    g.strokeStyle = `rgba(${r() > 0.5 ? '120,80,40' : '230,200,150'},${0.15 + r() * 0.2})`;
+    g.lineWidth = 0.5 + r() * 2;
+    g.beginPath();
+    g.moveTo(0, y);
+    for (let x = 0; x <= 512; x += 32) g.lineTo(x, y + Math.sin(x * 0.02 + i) * 3 * r());
+    g.stroke();
+  }
+  for (let i = 0; i < 3; i++) {
+    const x = r() * 512;
+    const y = r() * 128;
+    g.fillStyle = 'rgba(100,60,25,0.35)';
+    g.beginPath();
+    g.ellipse(x, y, 8 + r() * 6, 4 + r() * 3, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  const t = toTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/** Handling stickers seen on real parcels. */
+export function stickerTexture(kind: 'fragile' | 'up') {
+  const [c, g] = canvas(256, 256);
+  if (kind === 'fragile') {
+    g.fillStyle = '#c8202c';
+    g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#ffffff';
+    g.fillRect(10, 10, 236, 236);
+    g.fillStyle = '#c8202c';
+    g.font = '800 46px Arial, sans-serif';
+    g.textAlign = 'center';
+    g.fillText('FRAGILE', 128, 222);
+    // glass
+    g.beginPath();
+    g.moveTo(88, 40);
+    g.lineTo(168, 40);
+    g.quadraticCurveTo(166, 120, 128, 128);
+    g.quadraticCurveTo(90, 120, 88, 40);
+    g.fill();
+    g.fillRect(124, 126, 8, 40);
+    g.fillRect(100, 164, 56, 8);
+  } else {
+    g.fillStyle = '#f6f4ef';
+    g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#111';
+    for (const x of [78, 178]) {
+      g.beginPath();
+      g.moveTo(x, 40);
+      g.lineTo(x + 40, 100);
+      g.lineTo(x + 14, 100);
+      g.lineTo(x + 14, 170);
+      g.lineTo(x - 14, 170);
+      g.lineTo(x - 14, 100);
+      g.lineTo(x - 40, 100);
+      g.closePath();
+      g.fill();
+    }
+    g.fillRect(30, 190, 196, 10);
+  }
+  return toTexture(c, 1);
 }
 
 /** Navy Wera tape with repeating gold wordmark. */
@@ -64,7 +183,7 @@ export function tapeTexture() {
   for (let x = 20; x < 1024; x += 250) g.fillText('WERA', x, 66);
   g.fillStyle = 'rgba(255,255,255,0.08)';
   g.fillRect(0, 0, 1024, 40);
-  return toTexture(c, 1);
+  return toTexture(c, 8);
 }
 
 /** Wera shipping label with decorative barcode. */

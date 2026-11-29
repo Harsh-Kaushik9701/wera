@@ -30,7 +30,7 @@ function PinnedJourney() {
         start: 'top top',
         end: `+=${N * 100}%`,
         scrub: true,
-        snap: { snapTo: 1 / (N - 1), duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: 'power2.inOut' },
+        snap: { snapTo: 1 / (N - 1), duration: { min: 0.5, max: 1.1 }, delay: 0.15, ease: 'sine.inOut' },
         onUpdate: (self) => {
           progress.current = self.progress;
           if (fill.current) fill.current.style.transform = `scaleX(${self.progress})`;
