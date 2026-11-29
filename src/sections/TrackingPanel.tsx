@@ -151,7 +151,7 @@ export function TrackingPanel() {
               type="button"
               onClick={() => setExpanded((x) => !x)}
               aria-expanded={expanded}
-              className="text-navy/80 hover:text-navy flex items-center gap-2 text-[0.82rem] font-semibold transition"
+              className="text-navy/80 hover:text-navy -my-2 flex min-h-11 items-center gap-2 py-2 text-[0.82rem] font-semibold transition"
             >
               {state.s === 'found' ? 'Shipment progress' : 'How tracking stages appear'}
               <ChevronDown className={`h-4 w-4 transition-transform duration-500 ${expanded ? 'rotate-180' : ''}`} aria-hidden />

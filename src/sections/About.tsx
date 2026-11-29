@@ -50,7 +50,10 @@ export function About() {
             className="border-gold/60 absolute -top-5 -left-5 hidden h-40 w-40 rounded-tl-[32px] border-t border-l md:block"
             aria-hidden
           />
-          <div data-about-frame className="bg-navy relative aspect-[4/5] overflow-hidden rounded-[28px]">
+          <div
+            data-about-frame
+            className="bg-navy relative aspect-[4/5] overflow-hidden rounded-[28px] sm:aspect-[16/11] lg:aspect-[4/5]"
+          >
             <div data-about-img className="absolute inset-x-0 -inset-y-[10%]">
               <SmartImage
                 src={media.about}

@@ -121,7 +121,7 @@ export function Contact() {
               </Button>
             ) : (
               <span
-                className="inline-flex h-14 items-center gap-2.5 rounded-full border border-dashed border-white/20 px-7 text-[0.9rem] font-semibold text-white/45"
+                className="inline-flex min-h-14 items-center gap-2.5 rounded-[28px] border border-dashed border-white/20 px-6 py-3 text-[0.9rem] font-semibold text-white/45 sm:px-7"
                 title="Add contact.whatsapp in src/config/site.ts"
               >
                 <WhatsAppIcon className="h-5 w-5" /> WhatsApp — number to be added

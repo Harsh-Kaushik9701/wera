@@ -48,6 +48,7 @@ export function TextField({
   autoComplete,
   inputMode,
   suffix,
+  compact,
   ...c
 }: Common & {
   value: string;
@@ -57,6 +58,7 @@ export function TextField({
   autoComplete?: string;
   inputMode?: 'text' | 'email' | 'tel' | 'numeric' | 'decimal';
   suffix?: string;
+  compact?: boolean;
 }) {
   const id = useId();
   return (
@@ -72,11 +74,11 @@ export function TextField({
           inputMode={inputMode}
           aria-invalid={!!c.error}
           aria-describedby={c.error ? `${id}-err` : c.hint ? `${id}-hint` : undefined}
-          className={`field ${c.dark ? 'field-dark' : ''} ${suffix ? 'pr-12' : ''}`}
+          className={`field ${c.dark ? 'field-dark' : ''} ${compact ? 'field-compact' : ''} ${suffix ? (compact ? 'pr-9' : 'pr-12') : ''}`}
         />
         {suffix && (
           <span
-            className={`pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-sm ${c.dark ? 'text-white/40' : 'text-ink/40'}`}
+            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-sm ${compact ? 'right-3' : 'right-4'} ${c.dark ? 'text-white/40' : 'text-ink/40'}`}
           >
             {suffix}
           </span>

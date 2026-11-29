@@ -289,7 +289,7 @@ export default function Globe3D({ active, onHover }: { active: boolean; onHover:
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
-      dpr={[1, 1.75]}
+      dpr={fine ? [1, 1.75] : [1, 1.5]}
       camera={{ position: cam as [number, number, number], fov: 40 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onPointerDown={() => setDragging(true)}

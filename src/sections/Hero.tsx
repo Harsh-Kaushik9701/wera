@@ -78,7 +78,7 @@ export function Hero({ ready }: { ready: boolean }) {
       id="home"
       ref={root}
       aria-labelledby="hero-title"
-      className="bg-midnight relative isolate flex h-[100svh] min-h-[640px] items-end overflow-hidden pb-40 text-white md:items-center md:pb-24"
+      className="bg-midnight relative isolate flex min-h-[100svh] items-end overflow-hidden pt-28 pb-36 text-white sm:pb-40 md:items-center md:pt-36 md:pb-32 [@media(max-height:520px)]:pt-24 [@media(max-height:520px)]:pb-32"
     >
       {/* Media */}
       <div ref={mediaRef} className="absolute inset-0 -z-20">
@@ -180,7 +180,7 @@ export function Hero({ ready }: { ready: boolean }) {
           </div>
           <h1
             id="hero-title"
-            className="font-display mt-6 text-[clamp(2.7rem,7.6vw,6.6rem)] leading-[0.98] font-semibold tracking-[-0.035em]"
+            className="font-display mt-6 text-[clamp(2.3rem,7.6vw,6.6rem)] leading-[0.98] font-semibold tracking-[-0.035em]"
           >
             <span className="reveal-line">
               {line1.map((w, i) => (
@@ -199,19 +199,28 @@ export function Hero({ ready }: { ready: boolean }) {
               ))}
             </span>
           </h1>
-          <div className="mt-8 flex items-center gap-4" aria-hidden>
+          <div className="mt-6 flex items-center gap-4 sm:mt-8" aria-hidden>
             <span data-hero-line className="bg-gold h-px w-24" />
             <span data-hero-line className="bg-gold/40 h-px w-10" />
           </div>
-          <p data-hero-fade className="lead mt-7 max-w-xl text-white/75">
+          <p data-hero-fade className="lead mt-5 max-w-xl text-white/75 sm:mt-7">
             Connecting people and businesses through reliable international courier solutions. From your doorstep to destinations
             around the world.
           </p>
-          <div data-hero-fade className="mt-10 flex flex-wrap items-center gap-4">
-            <Button href="#quote" size="lg">
+          <div
+            data-hero-fade
+            className="mt-8 flex flex-col items-stretch gap-3 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center sm:mt-10 sm:gap-4"
+          >
+            <Button href="#quote" size="lg" wrapClassName="block min-[420px]:inline-block" className="w-full min-[420px]:w-auto">
               Get a Shipping Quote <ArrowUpRight className="h-4 w-4" aria-hidden />
             </Button>
-            <Button href="#services" variant="ghost-light" size="lg">
+            <Button
+              href="#services"
+              variant="ghost-light"
+              size="lg"
+              wrapClassName="block min-[420px]:inline-block"
+              className="w-full min-[420px]:w-auto"
+            >
               Explore Our Services <ArrowRight className="h-4 w-4" aria-hidden />
             </Button>
           </div>
@@ -223,7 +232,7 @@ export function Hero({ ready }: { ready: boolean }) {
         type="button"
         onClick={() => scrollTo('#services')}
         data-hero-fade
-        className="hover:text-gold-light absolute right-6 bottom-36 hidden flex-col items-center gap-3 text-[0.65rem] font-semibold tracking-[0.3em] text-white/60 uppercase transition md:flex lg:right-12 lg:bottom-32"
+        className="hover:text-gold-light absolute right-6 bottom-36 hidden flex-col items-center gap-3 text-[0.65rem] font-semibold tracking-[0.3em] text-white/60 uppercase transition md:flex lg:right-12 lg:bottom-32 [@media(max-height:620px)]:hidden"
         aria-label="Scroll to services"
       >
         <span className="relative h-11 w-6 rounded-full border border-white/35">

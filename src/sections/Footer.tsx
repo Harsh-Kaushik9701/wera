@@ -57,10 +57,10 @@ export function Footer() {
 
           <nav aria-label="Footer">
             <p className="text-gold text-[0.7rem] font-semibold tracking-[0.25em] uppercase">Explore</p>
-            <ul className="mt-5 space-y-3 text-sm">
+            <ul className="mt-3 grid grid-cols-2 gap-x-6 text-sm sm:block">
               {[...nav, { label: 'Track Shipment', href: '#track' }, { label: 'Get a Quote', href: '#quote' }].map((n) => (
                 <li key={n.href}>
-                  <a href={n.href} onClick={(e) => go(e, n.href)} className="hover:text-gold-light transition">
+                  <a href={n.href} onClick={(e) => go(e, n.href)} className="hover:text-gold-light inline-block py-2 transition">
                     {n.label}
                   </a>
                 </li>
@@ -70,10 +70,14 @@ export function Footer() {
 
           <div>
             <p className="text-gold text-[0.7rem] font-semibold tracking-[0.25em] uppercase">Courier Services</p>
-            <ul className="mt-5 space-y-3 text-sm">
+            <ul className="mt-3 text-sm">
               {services.map((s) => (
                 <li key={s.id}>
-                  <a href="#services" onClick={(e) => go(e, '#services')} className="hover:text-gold-light transition">
+                  <a
+                    href="#services"
+                    onClick={(e) => go(e, '#services')}
+                    className="hover:text-gold-light inline-block py-2 transition"
+                  >
                     {s.title}
                   </a>
                 </li>
@@ -83,7 +87,7 @@ export function Footer() {
 
           <div>
             <p className="text-gold text-[0.7rem] font-semibold tracking-[0.25em] uppercase">Contact</p>
-            <ul className="mt-5 space-y-3 text-sm">
+            <ul className="mt-5 space-y-3 text-sm break-words">
               <li>
                 {contact.phone ? (
                   <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className="hover:text-gold-light">
@@ -107,15 +111,15 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 pt-8 text-xs md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 pt-8 text-xs md:flex-row md:items-center md:justify-between md:gap-6">
           <p>
             © {new Date().getFullYear()} {brand.legalName}. All rights reserved.
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <a
               href={legal.privacyUrl || '#'}
               onClick={openLegal('Privacy Policy', legal.privacyUrl)}
-              className="hover:text-gold-light transition"
+              className="hover:text-gold-light py-2 whitespace-nowrap transition"
             >
               Privacy Policy
             </a>
@@ -123,14 +127,14 @@ export function Footer() {
             <a
               href={legal.termsUrl || '#'}
               onClick={openLegal('Terms and Conditions', legal.termsUrl)}
-              className="hover:text-gold-light transition"
+              className="hover:text-gold-light py-2 whitespace-nowrap transition"
             >
               Terms and Conditions
             </a>
             <button
               type="button"
               onClick={() => scrollTo('#home')}
-              className="hover:border-gold hover:text-gold ml-2 grid h-10 w-10 place-items-center rounded-full border border-white/15 transition"
+              className="hover:border-gold hover:text-gold ml-auto grid h-11 w-11 place-items-center rounded-full border border-white/15 transition md:ml-2"
               aria-label="Back to top"
             >
               <ArrowUp className="h-4 w-4" />

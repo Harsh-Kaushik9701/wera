@@ -19,6 +19,8 @@ type Props = {
   type?: 'button' | 'submit';
   disabled?: boolean;
   className?: string;
+  /** Classes for the outer (magnetic) wrapper, e.g. to make the button full-width on phones */
+  wrapClassName?: string;
   magnetic?: boolean;
   size?: 'md' | 'lg' | 'sm';
   ariaLabel?: string;
@@ -36,6 +38,7 @@ export function Button({
   type = 'button',
   disabled,
   className = '',
+  wrapClassName = 'inline-block',
   magnetic = true,
   size = 'md',
   ariaLabel,
@@ -80,7 +83,7 @@ export function Button({
   };
 
   return (
-    <span ref={wrap} className="-m-1.5 inline-block p-1.5">
+    <span ref={wrap} className={`-m-1.5 p-1.5 ${wrapClassName}`}>
       {href ? (
         <a
           href={href}

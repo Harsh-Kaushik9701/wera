@@ -25,6 +25,7 @@
   }
   body {
     @apply bg-snow text-ink font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
   }
@@ -71,7 +72,7 @@ html.lenis body {
     max-width: var(--container-site);
   }
   .eyebrow {
-    @apply inline-flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.28em] uppercase;
+    @apply inline-flex items-center gap-3 text-[0.68rem] font-semibold tracking-[0.2em] uppercase sm:text-[0.72rem] sm:tracking-[0.28em];
   }
   .eyebrow::before {
     content: '';
@@ -89,7 +90,7 @@ html.lenis body {
     @apply text-ink/80 mb-2 block text-[0.8rem] font-semibold tracking-wide;
   }
   .field {
-    @apply border-ink/12 text-ink placeholder:text-ink/35 w-full rounded-xl border bg-white px-4 py-3.5 text-[0.97rem] transition outline-none;
+    @apply border-ink/12 text-ink placeholder:text-ink/35 w-full rounded-xl border bg-white px-4 py-3.5 text-base transition outline-none;
     transition-timing-function: var(--ease-premium);
   }
   .field:hover {
@@ -106,6 +107,10 @@ html.lenis body {
   }
   .field-dark:hover {
     @apply border-white/25;
+  }
+  /* Compact inputs (e.g. three dimension fields side by side on small phones) */
+  .field-compact {
+    @apply px-3;
   }
   .field-error {
     @apply mt-1.5 text-[0.78rem] font-medium text-red-600;

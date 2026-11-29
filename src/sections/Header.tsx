@@ -83,7 +83,7 @@ export function Header() {
     <>
       <a
         href="#main"
-        className="bg-gold text-midnight fixed top-3 left-3 z-[70] -translate-y-24 rounded-full px-4 py-2 text-sm font-semibold focus:translate-y-0"
+        className="bg-gold text-midnight sr-only rounded-full px-4 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70]"
       >
         Skip to content
       </a>
@@ -166,7 +166,8 @@ export function Header() {
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className="bg-midnight fixed inset-0 z-[60] flex flex-col text-white"
+            data-lenis-prevent
+            className="bg-midnight fixed inset-0 z-[60] flex flex-col overflow-y-auto overscroll-contain text-white"
             initial={{ clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
             animate={{ clipPath: 'circle(150% at calc(100% - 44px) 44px)' }}
             exit={{ clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
@@ -184,7 +185,10 @@ export function Header() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <nav aria-label="Mobile" className="container-site relative flex flex-1 flex-col justify-center">
+            <nav
+              aria-label="Mobile"
+              className="container-site relative flex flex-1 flex-col justify-center py-6 [@media(max-height:600px)]:justify-start [@media(max-height:600px)]:py-2"
+            >
               <ul className="space-y-1">
                 {[...nav, { label: 'Track Shipment', href: '#track' }].map((n, i) => (
                   <motion.li
@@ -198,7 +202,7 @@ export function Header() {
                       ref={i === 0 ? firstLink : undefined}
                       href={n.href}
                       onClick={(e) => go(e, n.href)}
-                      className="group font-display flex items-center justify-between border-b border-white/10 py-4 text-[clamp(1.6rem,6vw,2.6rem)] font-semibold"
+                      className="group font-display flex items-center justify-between border-b border-white/10 py-4 text-[clamp(1.6rem,6vw,2.6rem)] font-semibold [@media(max-height:600px)]:py-2.5 [@media(max-height:600px)]:text-2xl"
                     >
                       <span className="flex items-baseline gap-4">
                         <span className="text-gold font-sans text-xs font-medium">{String(i + 1).padStart(2, '0')}</span>
@@ -209,7 +213,12 @@ export function Header() {
                   </motion.li>
                 ))}
               </ul>
-              <motion.div className="mt-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 }}>
+              <motion.div
+                className="mt-10 [@media(max-height:600px)]:mt-6"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.55 }}
+              >
                 <a
                   href="#quote"
                   onClick={(e) => go(e, '#quote')}

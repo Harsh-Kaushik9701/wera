@@ -47,7 +47,7 @@ function Item({ q, a, open, onToggle, index }: { q: string; a: string; open: boo
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <p className="text-mist max-w-2xl pr-12 pb-7 pl-[2.9rem] leading-relaxed">{a}</p>
+            <p className="text-mist max-w-2xl pr-2 pb-7 pl-[2.9rem] leading-relaxed sm:pr-12">{a}</p>
           </motion.div>
         )}
       </AnimatePresence>

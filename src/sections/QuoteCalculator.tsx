@@ -61,7 +61,7 @@ function validate(step: number, d: Data): Errors {
     if (!positive(d.weight, 1000)) e.weight = 'Enter a weight between 0.01 and 1000 kg.';
     const dimsRequired = d.type !== 'Documents';
     (['length', 'width', 'height'] as const).forEach((k) => {
-      if (dimsRequired || d[k]) if (!positive(d[k], 400)) e[k] = 'Enter 1–400 cm.';
+      if (dimsRequired || d[k]) if (!positive(d[k], 400)) e[k] = '1–400 cm';
     });
   }
   if (step === 2) {
@@ -367,9 +367,10 @@ export function QuoteCalculator() {
                             <span className="text-ink/40 ml-1.5 font-normal">(optional for documents)</span>
                           )}
                         </span>
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid grid-cols-3 gap-2 sm:gap-3">
                           <TextField
                             label="Length"
+                            compact
                             value={d.length}
                             onChange={set('length')}
                             error={errors.length}
@@ -379,6 +380,7 @@ export function QuoteCalculator() {
                           />
                           <TextField
                             label="Width"
+                            compact
                             value={d.width}
                             onChange={set('width')}
                             error={errors.width}
@@ -388,6 +390,7 @@ export function QuoteCalculator() {
                           />
                           <TextField
                             label="Height"
+                            compact
                             value={d.height}
                             onChange={set('height')}
                             error={errors.height}
