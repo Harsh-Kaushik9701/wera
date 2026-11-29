@@ -53,7 +53,7 @@ function ServiceCard({ s, index }: { s: Service; index: number }) {
       onPointerMove={onMove}
       onPointerLeave={reset}
       style={tilt ? { rotateX: rx, rotateY: ry, transformPerspective: 1100 } : undefined}
-      className={`group bg-navy relative isolate flex min-h-[330px] flex-col justify-end overflow-hidden rounded-[26px] text-white ${layout[index] ?? ''}`}
+      className={`group bg-navy relative isolate flex min-h-[330px] flex-col justify-end overflow-hidden rounded-[26px] text-white lg:min-h-0 ${layout[index] ?? ''}`}
     >
       <SmartImage
         src={s.image}
@@ -157,7 +157,7 @@ export function Services() {
           </p>
         </div>
 
-        <div ref={grid} className="mt-14 grid gap-4 md:grid-cols-2 md:gap-5 lg:auto-rows-[300px] lg:grid-cols-12">
+        <div ref={grid} className="mt-14 grid gap-4 md:grid-cols-2 md:gap-5 lg:auto-rows-[minmax(290px,auto)] lg:grid-cols-12">
           {services.map((s, i) => (
             <ServiceCard key={s.id} s={s} index={i} />
           ))}
