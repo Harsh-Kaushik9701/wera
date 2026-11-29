@@ -235,7 +235,8 @@ function Marker({
       {hover && (
         <Html center distanceFactor={4} position={[0, 0, 0.02]} style={{ pointerEvents: 'none' }}>
           <div className="border-gold/40 bg-midnight/85 -translate-y-7 rounded-full border px-3 py-1 text-[11px] font-semibold whitespace-nowrap text-white backdrop-blur">
-            {label} <span className="text-gold-light/80">· illustrative</span>
+            {label}
+            {networkIllustration.showIllustrativeNote && <span className="text-gold-light/80"> · illustrative</span>}
           </div>
         </Html>
       )}
@@ -270,7 +271,7 @@ function Globe({ onHover, spin }: { onHover: (v: string | null) => void; spin: b
           <Line key={r.name} points={r.points} color="#D4AF37" lineWidth={1.1} transparent opacity={0.55} toneMapped={false} />
         ))}
         <Particles routes={routes} />
-        <Marker pos={hubPos} label="Origin" hub onHover={onHover} />
+        <Marker pos={hubPos} label={hub.name} hub onHover={onHover} />
         {routes.map((r) => (
           <Marker key={r.name} pos={r.end} label={r.name} onHover={onHover} />
         ))}

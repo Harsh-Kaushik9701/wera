@@ -225,18 +225,35 @@ export const trackingStages = [
  * These points exist purely to visualise the idea of international connectivity.
  * They are labelled "illustrative" on the page. Replace with confirmed routes later.
  */
+export type Region = 'North America' | 'Europe' | 'Middle East' | 'Asia-Pacific';
+
 export const networkIllustration = {
-  hub: { name: 'Origin', lat: 20.6, lng: 78.9 },
+  /**
+   * Set to false once these destinations are confirmed as served routes —
+   * this removes the "illustrative" wording from the globe and the note under the list.
+   */
+  showIllustrativeNote: true,
+  hub: { name: 'India', lat: 20.6, lng: 78.9 },
+  /** Popular destinations for shipments from India. Marker sits on a major city in each country. */
   destinations: [
-    { name: 'London', lat: 51.5, lng: -0.12 },
-    { name: 'New York', lat: 40.7, lng: -74.0 },
-    { name: 'Toronto', lat: 43.65, lng: -79.38 },
-    { name: 'Dubai', lat: 25.2, lng: 55.27 },
-    { name: 'Singapore', lat: 1.35, lng: 103.82 },
-    { name: 'Sydney', lat: -33.87, lng: 151.21 },
-    { name: 'Frankfurt', lat: 50.11, lng: 8.68 },
-    { name: 'Johannesburg', lat: -26.2, lng: 28.05 },
-  ],
+    { name: 'USA', region: 'North America', lat: 40.71, lng: -74.0 },
+    { name: 'Canada', region: 'North America', lat: 43.65, lng: -79.38 },
+    { name: 'UK', region: 'Europe', lat: 51.5, lng: -0.12 },
+    { name: 'Germany', region: 'Europe', lat: 50.11, lng: 8.68 },
+    { name: 'France', region: 'Europe', lat: 48.86, lng: 2.35 },
+    { name: 'Netherlands', region: 'Europe', lat: 52.37, lng: 4.9 },
+    { name: 'Ireland', region: 'Europe', lat: 53.35, lng: -6.26 },
+    { name: 'Italy', region: 'Europe', lat: 41.9, lng: 12.5 },
+    { name: 'UAE (Dubai)', region: 'Middle East', lat: 25.2, lng: 55.27 },
+    { name: 'Saudi Arabia', region: 'Middle East', lat: 24.71, lng: 46.68 },
+    { name: 'Qatar', region: 'Middle East', lat: 25.29, lng: 51.53 },
+    { name: 'Kuwait', region: 'Middle East', lat: 29.38, lng: 47.99 },
+    { name: 'Oman', region: 'Middle East', lat: 23.59, lng: 58.41 },
+    { name: 'Singapore', region: 'Asia-Pacific', lat: 1.35, lng: 103.82 },
+    { name: 'Malaysia', region: 'Asia-Pacific', lat: 3.14, lng: 101.69 },
+    { name: 'Australia', region: 'Asia-Pacific', lat: -33.87, lng: 151.21 },
+    { name: 'New Zealand', region: 'Asia-Pacific', lat: -36.85, lng: 174.76 },
+  ] as { name: string; region: Region; lat: number; lng: number }[],
 };
 
 /* ── Why choose Wera ───────────────────────────────────────────────────────── */

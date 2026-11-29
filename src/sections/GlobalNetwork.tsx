@@ -5,6 +5,7 @@ import { hasWebGL, useFinePointer, useInView, useInViewOnce, useReducedMotion } 
 import { RevealText, Stagger } from '../components/ui/Reveal';
 
 const Globe3D = lazy(() => import('../three/Globe3D'));
+const regions = [...new Set(networkIllustration.destinations.map((d) => d.region))];
 
 /** Lightweight SVG globe — used for reduced motion, no-WebGL and while the 3D chunk loads. */
 export function GlobeFallback() {
@@ -105,29 +106,41 @@ export function GlobalNetwork() {
           <p className="eyebrow text-gold-light">Global Network</p>
           <RevealText id="network-title" lines={['Connecting You', 'Across Borders.']} className="h-section mt-5" />
           <p className="lead mt-6 max-w-lg text-white/70">
-            International shipping is about connections — between people, businesses and the places that matter to them. Wera is
-            built to make those connections simpler, wherever your parcel needs to go.
+            From India to the places Indian families, students and businesses send to most — across North America, Europe, the
+            Middle East and Asia-Pacific. Wera makes those connections simpler, wherever your parcel needs to go.
           </p>
 
-          <Stagger className="mt-10 flex flex-wrap gap-2.5" y={16} stagger={0.05}>
-            {networkIllustration.destinations.map((d) => (
-              <span
-                data-stagger
-                key={d.name}
-                className={`rounded-full border px-4 py-2 text-[0.8rem] font-medium transition-colors duration-300 ${
-                  hovered === d.name ? 'border-gold bg-gold/15 text-gold-light' : 'border-white/12 text-white/65'
-                }`}
-              >
-                {d.name}
-              </span>
+          <Stagger className="mt-10 space-y-4" y={16} stagger={0.05}>
+            {regions.map((region) => (
+              <div data-stagger key={region} className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+                <p className="text-gold-light/80 w-32 shrink-0 pt-2 text-[0.68rem] font-semibold tracking-[0.2em] uppercase">
+                  {region}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {networkIllustration.destinations
+                    .filter((d) => d.region === region)
+                    .map((d) => (
+                      <span
+                        key={d.name}
+                        className={`rounded-full border px-3.5 py-1.5 text-[0.8rem] font-medium transition-colors duration-300 ${
+                          hovered === d.name ? 'border-gold bg-gold/15 text-gold-light' : 'border-white/12 text-white/70'
+                        }`}
+                      >
+                        {d.name}
+                      </span>
+                    ))}
+                </div>
+              </div>
             ))}
           </Stagger>
 
-          <p className="mt-8 flex max-w-lg items-start gap-2.5 text-[0.8rem] leading-relaxed text-white/50">
-            <Info className="text-gold/70 mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            Illustrative routes only. Locations shown are for visual purposes and do not represent confirmed service coverage.
-            Please contact us to confirm availability for your destination.
-          </p>
+          {networkIllustration.showIllustrativeNote && (
+            <p className="mt-8 flex max-w-lg items-start gap-2.5 text-[0.8rem] leading-relaxed text-white/50">
+              <Info className="text-gold/70 mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              Routes on the globe are illustrative. Availability, timelines and requirements vary by destination — please contact
+              us to confirm service for your shipment.
+            </p>
+          )}
         </div>
 
         <div ref={loadRef} className="relative mx-auto aspect-square w-full max-w-[640px]">
@@ -142,7 +155,11 @@ export function GlobalNetwork() {
           </div>
           {use3D && (
             <p className="pointer-events-none absolute right-0 bottom-2 left-0 text-center text-[0.7rem] tracking-[0.2em] text-white/35 uppercase">
-              {hovered ? `${hovered} · illustrative` : fine ? 'Drag to rotate · hover a marker' : 'Illustrative routes'}
+              {hovered
+                ? `India → ${hovered}${networkIllustration.showIllustrativeNote ? ' · illustrative' : ''}`
+                : fine
+                  ? 'Drag to rotate · hover a marker'
+                  : `${networkIllustration.destinations.length} popular destinations from India`}
             </p>
           )}
         </div>
