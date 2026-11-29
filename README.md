@@ -87,7 +87,8 @@ src/
   sections/               Header, Hero, TrackingPanel, Services, ParcelJourney, GlobalNetwork,
                           QuoteCalculator, WhyWera, About, FAQ, Contact, Footer
   three/
-    Parcel3D.tsx          procedural 3D parcel (cardboard, branded tape, label) driven by scroll progress
+    JourneyScene3D.tsx    scroll-driven exploded-view scene: nested parcel layers, stacking, sorting, unboxing
+    textures.ts           procedural cardboard / Wera tape / label / bubble-wrap textures
     Globe3D.tsx           dotted-land globe (world-atlas), gold arcs, travelling particles, pulsing markers
 ```
 
@@ -99,7 +100,7 @@ Both 3D scenes are **lazy-loaded** (separate chunks), only mount near the viewpo
 
 What the build uses, and why — based on what’s current in late-2026 award-level sites:
 
-- **Pinned scroll storytelling** (GSAP ScrollTrigger, `scrub` + `snap`): *From Your Doorstep to the World* pins for five stages; photos reveal with clip-path wipes, the copy cross-fades, a gold progress line fills, and a real-time 3D parcel turns, lifts with motion streaks in transit, and settles on a gold ring at delivery. Stage dots are clickable.
+- **Pinned scroll storytelling** (GSAP ScrollTrigger, `scrub` + `snap`): *From Your Doorstep to the World* pins for five stages; a 3D exploded-view stage tells the story: the parcel's layers (item, protective wrap, inner box, Wera carton) nest together, flaps fold, Wera tape seals and the label is scanned; other parcels stack under and around it inside an air container; the stack fans out onto a sorting grid with ours highlighted; finally it opens and the item rises out. Annotated labels and figure captions give it a technical-drawing feel. Stage dots are clickable. Without WebGL the stage falls back to photos.
 - **Interactive dotted globe** (R3F): land sampled from Natural Earth data onto a Fibonacci sphere, fresnel atmosphere, bezier flight arcs with travelling particles, pulsing markers with hover labels, drag-to-rotate with damping on desktop, auto-spin on touch (so it never traps page scrolling).
 - **Kinetic typography**: masked word-by-word heading reveals; marquee band in About.
 - **Cinematic hero**: Ken-Burns drift, aircraft bob, drifting cloud layers, mouse-parallax depth on desktop, a gold flight-path with a travelling light (CSS `offset-path`), grain overlay, scroll-out parallax.

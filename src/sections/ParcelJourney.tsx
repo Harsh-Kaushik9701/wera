@@ -6,7 +6,7 @@ import { SmartImage } from '../components/ui/SmartImage';
 import { RevealText } from '../components/ui/Reveal';
 import { useSmoothScroll } from '../lib/smooth-scroll';
 
-const Parcel3D = lazy(() => import('../three/Parcel3D'));
+const JourneyScene3D = lazy(() => import('../three/JourneyScene3D'));
 const N = journey.length;
 
 /* ── Desktop: pinned, scroll-scrubbed storytelling ─────────────────────────── */
@@ -28,7 +28,7 @@ function PinnedJourney() {
         trigger: section.current,
         pin: pin.current,
         start: 'top top',
-        end: `+=${N * 85}%`,
+        end: `+=${N * 100}%`,
         scrub: true,
         snap: { snapTo: 1 / (N - 1), duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: 'power2.inOut' },
         onUpdate: (self) => {
@@ -87,43 +87,54 @@ function PinnedJourney() {
             </div>
           </div>
 
-          {/* Visual */}
-          <div className="relative col-span-7 h-[min(68vh,640px)]">
+          {/* Visual: 3D exploded-view stage (photo fallback without WebGL) */}
+          <div className="relative col-span-7 h-[min(70vh,660px)]">
             <div
               data-journey-frame
               className="bg-navy absolute inset-0 overflow-hidden rounded-[32px] shadow-[0_50px_100px_-50px_rgba(3,16,32,0.6)]"
             >
-              {journey.map((j, i) => (
-                <div
-                  key={j.title}
-                  className="absolute inset-0 transition-[clip-path] duration-[1100ms] ease-[var(--ease-premium)]"
-                  style={{ clipPath: i <= active ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)', zIndex: i }}
-                >
-                  <SmartImage
-                    src={j.image}
-                    alt={j.alt}
-                    width={1400}
-                    sizes="60vw"
-                    className="h-full w-full transition-transform duration-[2200ms] ease-[var(--ease-premium)]"
-                    style={{ transform: `scale(${i === active ? 1.02 : 1.14})` }}
+              {webgl ? (
+                <>
+                  <div
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_50%_30%,#123f6b_0%,#061B36_60%,#031020_100%)]"
+                    aria-hidden
                   />
-                </div>
-              ))}
-              <div className="from-midnight/80 via-midnight/20 pointer-events-none absolute inset-0 z-10 bg-gradient-to-tr to-transparent" />
+                  <div className="absolute inset-0">
+                    <Suspense fallback={null}>
+                      <JourneyScene3D progress={progress} stages={N} active={inView} />
+                    </Suspense>
+                  </div>
+                </>
+              ) : (
+                journey.map((j, i) => (
+                  <div
+                    key={j.title}
+                    className="absolute inset-0 transition-[clip-path] duration-[1100ms] ease-[var(--ease-premium)]"
+                    style={{ clipPath: i <= active ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)', zIndex: i }}
+                  >
+                    <SmartImage src={j.image} alt={j.alt} width={1400} sizes="60vw" className="h-full w-full" />
+                  </div>
+                ))
+              )}
+
+              {/* Figure caption (technical-drawing style) */}
+              <div className="pointer-events-none absolute top-6 left-6 z-10">
+                <p className="text-gold-light text-[0.65rem] font-semibold tracking-[0.3em] uppercase">
+                  Fig. {String(active + 1).padStart(2, '0')} — Exploded view
+                </p>
+                <p
+                  key={active}
+                  className="font-display mt-1.5 text-lg font-semibold text-white motion-safe:animate-[fadeUp_.6s_var(--ease-premium)]"
+                >
+                  {journey[active].fig}
+                </p>
+              </div>
               <div className="bg-midnight/50 absolute right-6 bottom-6 z-10 flex items-center gap-3 rounded-full border border-white/15 px-4 py-2 text-xs font-semibold tracking-wider text-white backdrop-blur-md">
                 <span className="text-gold-light">{String(active + 1).padStart(2, '0')}</span>
                 <span className="h-px w-6 bg-white/30" />
                 <span>{journey[active].title}</span>
               </div>
             </div>
-            {/* 3D parcel floating across the frame edge */}
-            {webgl && (
-              <div className="pointer-events-none absolute -bottom-[9%] -left-[13%] z-20 aspect-square w-[50%]">
-                <Suspense fallback={null}>
-                  <Parcel3D progress={progress} stages={N} active={inView} />
-                </Suspense>
-              </div>
-            )}
           </div>
         </div>
 
