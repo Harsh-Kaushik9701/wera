@@ -1,0 +1,297 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-navy: #061b36;
+  --color-midnight: #031020;
+  --color-ocean: #103d67;
+  --color-gold: #d4af37;
+  --color-gold-light: #e8cd73;
+  --color-gold-deep: #a8871f;
+  --color-snow: #f7f8fa;
+  --color-ink: #0b1a2c;
+  --color-mist: #5b6b7f;
+
+  --font-display: 'Sora Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --container-site: 84rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: auto;
+  }
+  body {
+    @apply bg-snow text-ink font-sans antialiased;
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-midnight);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  img {
+    user-select: none;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full px-5 sm:px-8 lg:px-12;
+    max-width: var(--container-site);
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.28em] uppercase;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply bg-gold h-px w-8;
+  }
+  .h-section {
+    @apply font-display text-[clamp(2.1rem,4.6vw,4.1rem)] leading-[1.04] font-semibold;
+  }
+  .lead {
+    @apply text-[1.05rem] leading-relaxed md:text-lg;
+  }
+
+  /* Form controls */
+  .field-label {
+    @apply text-ink/80 mb-2 block text-[0.8rem] font-semibold tracking-wide;
+  }
+  .field {
+    @apply border-ink/12 text-ink placeholder:text-ink/35 w-full rounded-xl border bg-white px-4 py-3.5 text-[0.97rem] transition outline-none;
+    transition-timing-function: var(--ease-premium);
+  }
+  .field:hover {
+    @apply border-ink/25;
+  }
+  .field:focus {
+    @apply border-gold ring-gold/15 ring-4;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-red-500/70 ring-4 ring-red-500/10;
+  }
+  .field-dark {
+    @apply border-white/12 bg-white/[0.04] text-white placeholder:text-white/35;
+  }
+  .field-dark:hover {
+    @apply border-white/25;
+  }
+  .field-error {
+    @apply mt-1.5 text-[0.78rem] font-medium text-red-600;
+  }
+}
+
+/* Animated gold border (services cards, panels) */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.gold-border {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0deg,
+    rgba(212, 175, 55, 0.95) 60deg,
+    transparent 130deg,
+    transparent 220deg,
+    rgba(232, 205, 115, 0.7) 280deg,
+    transparent 340deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-premium);
+  pointer-events: none;
+  animation: spin-angle 5s linear infinite;
+}
+.group:hover .gold-border,
+.group:focus-within .gold-border {
+  opacity: 1;
+}
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+
+/* Hero clouds */
+.cloud {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  filter: blur(18px);
+  will-change: transform;
+  animation: cloud-drift linear infinite;
+}
+@keyframes cloud-drift {
+  from {
+    transform: translate3d(-30vw, 0, 0);
+  }
+  to {
+    transform: translate3d(130vw, 0, 0);
+  }
+}
+@keyframes ken-burns {
+  0% {
+    transform: scale(1.08) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.16) translate3d(-1.5%, -1%, 0);
+  }
+}
+.ken-burns {
+  animation: ken-burns 24s ease-in-out infinite alternate;
+}
+@keyframes aircraft-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -0.6%, 0) rotate(-0.25deg);
+  }
+}
+.aircraft-bob {
+  animation: aircraft-bob 9s ease-in-out infinite;
+}
+
+/* Hero flight path dot */
+.flight-dot {
+  offset-path: path('M -40 520 C 380 300, 820 220, 1500 90');
+  offset-rotate: auto;
+  animation: fly 11s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes fly {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+/* Scroll indicator */
+@keyframes scroll-dot {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+.scroll-dot {
+  animation: scroll-dot 1.8s var(--ease-premium) infinite;
+}
+
+/* Marquee */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee {
+  animation: marquee 38s linear infinite;
+}
+
+/* Route lines (contact section) */
+@keyframes dash {
+  to {
+    stroke-dashoffset: -400;
+  }
+}
+.route-dash {
+  stroke-dasharray: 2 10;
+  animation: dash 22s linear infinite;
+}
+
+/* Grain overlay to avoid flat/plastic gradients */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* Reveal helpers: elements are visible by default (no-JS / reduced motion safe) */
+.reveal-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.reveal-word {
+  display: inline-block;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .cloud,
+  .flight-dot,
+  .marquee,
+  .route-dash,
+  .ken-burns,
+  .aircraft-bob {
+    animation: none !important;
+  }
+}
