@@ -13,11 +13,9 @@
  * Smoothness: one damped progress value drives everything; objects slide, drop and settle
  * instead of scaling in; the renderer lowers resolution/effects on slower machines.
  */
-import { createContext, memo, useContext, useMemo, useRef, useState, type MutableRefObject } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { createContext, lazy, memo, Suspense, useContext, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Grid, Html, Lightformer, PerformanceMonitor, RoundedBox } from '@react-three/drei';
-import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
 import {
   bubbleTexture,
@@ -62,7 +60,12 @@ function keys(p: number, k: [number, number][]) {
   return k[k.length - 1][1];
 }
 
+/** Post-processing lives in its own chunk so phones never download it. */
+const Effects = lazy(() => import('./JourneyEffects'));
+
 const Progress = createContext<MutableRefObject<number>>({ current: 0 });
+/** Phone mode: lighter rendering, compact labels, camera framed for a narrow viewport */
+const Mobile = createContext(false);
 
 /* ── world dimensions (floor is y = 0) ─────────────────────────────────────── */
 const W = 1.1;
@@ -76,7 +79,7 @@ const OPEN_SIDE = 1.82;
 const BG = '#061a35';
 
 /* ── materials & textures (built once) ─────────────────────────────────────── */
-function useKit() {
+function useKit(mobile = false) {
   return useMemo(() => {
     const bumpMap = cardboardBump(5);
     const board = (seed: number, from?: string, to?: string) =>
@@ -118,15 +121,25 @@ function useKit() {
       plainLabel: new THREE.MeshStandardMaterial({ map: plainLabelTexture(), roughness: 0.62 }),
       fragile: new THREE.MeshStandardMaterial({ map: stickerTexture('fragile'), roughness: 0.5 }),
       up: new THREE.MeshStandardMaterial({ map: stickerTexture('up'), roughness: 0.55 }),
-      wrap: new THREE.MeshPhysicalMaterial({
-        color: '#eef5fc',
-        roughness: 0.28,
-        transmission: 0.92,
-        thickness: 0.25,
-        ior: 1.35,
-        bumpMap: bubbleTexture(),
-        bumpScale: 3,
-      }),
+      wrap: mobile
+        ? new THREE.MeshStandardMaterial({
+            color: '#e8f1fb',
+            roughness: 0.3,
+            transparent: true,
+            opacity: 0.45,
+            depthWrite: false,
+            bumpMap: bubbleTexture(),
+            bumpScale: 3,
+          })
+        : new THREE.MeshPhysicalMaterial({
+            color: '#eef5fc',
+            roughness: 0.28,
+            transmission: 0.92,
+            thickness: 0.25,
+            ior: 1.35,
+            bumpMap: bubbleTexture(),
+            bumpScale: 3,
+          }),
       giftBox: new THREE.MeshPhysicalMaterial({ color: '#0c2a50', roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.3 }),
       ribbon: new THREE.MeshPhysicalMaterial({ color: '#d9b34a', metalness: 0.85, roughness: 0.28 }),
       wood: new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.85 }),
@@ -140,13 +153,14 @@ function useKit() {
         side: THREE.DoubleSide,
       }),
     };
-  }, []);
+  }, [mobile]);
 }
 type Kit = ReturnType<typeof useKit>;
 
 /* ── annotation tag (DOM overlay) ──────────────────────────────────────────── */
 function Tag({ position, text, show }: { position: [number, number, number]; text: string; show: (p: number) => number }) {
   const prog = useContext(Progress);
+  const mobile = useContext(Mobile);
   const el = useRef<HTMLDivElement>(null);
   useFrame(() => {
     const o = show(prog.current);
@@ -159,8 +173,10 @@ function Tag({ position, text, show }: { position: [number, number, number]; tex
     <Html position={position} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
       <div ref={el} className="flex items-center gap-2 whitespace-nowrap" style={{ opacity: 0, visibility: 'hidden' }}>
         <span className="bg-gold h-1.5 w-1.5 shrink-0 rounded-full shadow-[0_0_0_4px_rgba(212,175,55,0.2)]" />
-        <span className="bg-gold/70 h-px w-7 shrink-0" />
-        <span className="border-gold/40 bg-midnight/85 rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white backdrop-blur-sm">
+        <span className={`bg-gold/70 h-px shrink-0 ${mobile ? 'w-3' : 'w-7'}`} />
+        <span
+          className={`border-gold/40 bg-midnight/85 rounded-full border font-semibold tracking-wide text-white backdrop-blur-sm ${mobile ? 'px-2 py-0.5 text-[9.5px]' : 'px-2.5 py-1 text-[11px]'}`}
+        >
           {text}
         </span>
       </div>
@@ -722,10 +738,11 @@ function Floor() {
 }
 
 function Lights() {
+  const mobile = useContext(Mobile);
   return (
     <>
       {/* image-based studio lighting from light shapes — no HDR download */}
-      <Environment resolution={256} frames={1}>
+      <Environment resolution={mobile ? 64 : 256} frames={1}>
         <Lightformer form="rect" intensity={2.4} position={[0, 6, 2]} rotation={[Math.PI / 2, 0, 0]} scale={[10, 6, 1]} />
         <Lightformer
           form="rect"
@@ -751,7 +768,7 @@ function Lights() {
         intensity={1.6}
         color="#fff1dc"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={mobile ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.02}
         shadow-camera-left={-7}
@@ -766,7 +783,7 @@ function Lights() {
   );
 }
 
-function Rig({ target, stages }: { target: MutableRefObject<number>; stages: number }) {
+function Rig({ target, stages, fit }: { target: MutableRefObject<number>; stages: number; fit: number }) {
   const prog = useContext(Progress);
   const look = useMemo(() => new THREE.Vector3(), []);
   const pointer = useRef({ x: 0, y: 0 });
@@ -777,13 +794,14 @@ function Rig({ target, stages }: { target: MutableRefObject<number>; stages: num
     pointer.current.y = THREE.MathUtils.damp(pointer.current.y, state.pointer.y, 2.5, dt);
     const p = prog.current;
     const t = state.clock.elapsedTime;
-    const dist = keys(p, [
-      [0, 7.6],
-      [1, 5.9],
-      [2, 9.6],
-      [3, 12.6],
-      [4, 6.2],
-    ]);
+    const dist =
+      keys(p, [
+        [0, 7.6],
+        [1, 5.9],
+        [2, 9.6],
+        [3, 12.6],
+        [4, 6.2],
+      ]) * fit;
     const ty = keys(p, [
       [0, 1.6],
       [1, 0.82],
@@ -822,19 +840,27 @@ function Rig({ target, stages }: { target: MutableRefObject<number>; stages: num
       ty + Math.sin(el) * dist,
       tz + Math.cos(th) * Math.cos(el) * dist,
     );
-    look.set(0, ty, tz);
+    // narrow frames: aim slightly right of the subject so labels (which extend right) stay in view
+    const shift = fit > 1 ? 0.32 * fit : 0;
+    look.set(Math.cos(th) * shift, ty, tz - Math.sin(th) * shift);
+    state.camera.position.x += look.x;
+    state.camera.position.z += look.z - tz;
     state.camera.lookAt(look);
   });
   return null;
 }
 
 function Scene({ target, stages, hq }: { target: MutableRefObject<number>; stages: number; hq: boolean }) {
-  const kit = useKit();
+  const mobile = useContext(Mobile);
+  const kit = useKit(mobile);
+  // the shots were composed for a ~1.15 landscape frame; narrower frames pull the camera back
+  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
+  const fit = Math.max(1, 1.12 / aspect);
   return (
     <>
       <color attach="background" args={[BG]} />
-      <fog attach="fog" args={[BG, 13, 30]} />
-      <Rig target={target} stages={stages} />
+      <fog attach="fog" args={[BG, 13 * fit, 30 * fit]} />
+      <Rig target={target} stages={stages} fit={fit} />
       <Lights />
       <Floor />
       <OurParcel kit={kit} />
@@ -845,19 +871,30 @@ function Scene({ target, stages, hq }: { target: MutableRefObject<number>; stage
       <AirContainer kit={kit} />
       <Tag position={[-1.75, 2.27, 0.68]} text="Consolidated air container" show={(p) => bump(2, 0.3, p)} />
       <Tag position={[-2.25, 1.0, -1.85]} text="Sorted by destination" show={(p) => bump(3, 0.3, p)} />
-      <EffectComposer multisampling={hq ? 4 : 0} enableNormalPass={false}>
-        <N8AO aoRadius={0.55} intensity={hq ? 2.4 : 1.6} distanceFalloff={0.8} halfRes quality={hq ? 'medium' : 'performance'} />
-        <Bloom intensity={0.35} luminanceThreshold={0.9} luminanceSmoothing={0.2} mipmapBlur />
-        <ToneMapping mode={ToneMappingMode.NEUTRAL} />
-        <Vignette offset={0.28} darkness={0.55} />
-      </EffectComposer>
+      {!mobile && (
+        <Suspense fallback={null}>
+          <Effects hq={hq} />
+        </Suspense>
+      )}
     </>
   );
 }
 
-function JourneyScene3D({ progress, stages, active }: { progress: MutableRefObject<number>; stages: number; active: boolean }) {
+function JourneyScene3D({
+  progress,
+  stages,
+  active,
+  mobile = false,
+}: {
+  progress: MutableRefObject<number>;
+  stages: number;
+  active: boolean;
+  /** lighter phone rendering: no post-processing, cheaper materials, capped resolution */
+  mobile?: boolean;
+}) {
   const eased = useRef(0);
-  const [dpr, setDpr] = useState(1.5);
+  const maxDpr = mobile ? 1.5 : 1.75;
+  const [dpr, setDpr] = useState(mobile ? 1.25 : 1.5);
   const [hq, setHq] = useState(true);
   const degraded = useRef(false);
   // degrade once and stay there — switching effects back and forth would cause visible hitches
@@ -873,19 +910,26 @@ function JourneyScene3D({ progress, stages, active }: { progress: MutableRefObje
       dpr={dpr}
       shadows="soft"
       camera={{ position: [5, 3.5, 5.5], fov: 30, near: 0.1, far: 60 }}
-      gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
+      gl={{ antialias: mobile, powerPreference: 'high-performance', stencil: false }}
+      // phones render without the post-processing stack, so tone-map in the renderer instead
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.NeutralToneMapping;
+      }}
+      style={mobile ? { pointerEvents: 'none' } : undefined}
       aria-hidden
     >
       {/* keeps the frame rate smooth on slower machines by lowering resolution / effects */}
       <PerformanceMonitor
-        onIncline={() => !degraded.current && setDpr(Math.min(window.devicePixelRatio, 1.75))}
+        onIncline={() => !degraded.current && setDpr(Math.min(window.devicePixelRatio, maxDpr))}
         onDecline={degrade}
         onFallback={degrade}
         flipflops={3}
       />
-      <Progress.Provider value={eased}>
-        <Scene target={progress} stages={stages} hq={hq} />
-      </Progress.Provider>
+      <Mobile.Provider value={mobile}>
+        <Progress.Provider value={eased}>
+          <Scene target={progress} stages={stages} hq={hq} />
+        </Progress.Provider>
+      </Mobile.Provider>
     </Canvas>
   );
 }

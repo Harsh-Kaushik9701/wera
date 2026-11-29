@@ -87,7 +87,8 @@ src/
   sections/               Header, Hero, TrackingPanel, Services, ParcelJourney, GlobalNetwork,
                           QuoteCalculator, WhyWera, About, FAQ, Contact, Footer
   three/
-    JourneyScene3D.tsx    scroll-driven exploded-view scene: nested parcel layers, stacking, sorting, unboxing
+    JourneyScene3D.tsx    scroll-driven exploded-view scene (desktop + lighter phone mode)
+    JourneyEffects.tsx    desktop-only post-processing (AO, bloom, tone mapping, vignette)
     textures.ts           procedural cardboard / Wera tape / label / bubble-wrap textures
     Globe3D.tsx           dotted-land globe (world-atlas), gold arcs, travelling particles, pulsing markers
 ```
@@ -110,7 +111,7 @@ What the build uses, and why — based on what’s current in late-2026 award-le
 ### Accessibility & performance
 - Semantic landmarks, one `h1`, labelled sections, skip link, visible gold focus rings, `aria-live` status messages, accessible accordion and dialog, form errors linked via `aria-describedby`, Esc closes the menu and focus is restored.
 - `prefers-reduced-motion`: Lenis off, no pinning (journey becomes a static timeline), static SVG globe, CSS animations disabled, preloader skipped.
-- Mobile/tablet (<1024px): lightweight stacked journey without WebGL.
+- Phones/tablets (<1024px): the same 3D story in a sticky stage with the stage cards scrolling beneath it, rendered in a lighter phone mode (no post-processing, cheaper materials, capped resolution; the post-processing chunk is never downloaded). Phones with fewer than 4 CPU cores or under 3 GB RAM get the lightweight photo timeline instead.
 - No WebGL → SVG globe fallback; journey still works without the 3D parcel.
 - Self-hosted variable fonts, responsive `srcset` images, hero image `fetchpriority="high"`, everything else lazy; no horizontal overflow (verified at 390 px and 1440 px).
 

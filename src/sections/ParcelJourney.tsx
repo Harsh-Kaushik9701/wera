@@ -180,7 +180,120 @@ function PinnedJourney() {
   );
 }
 
-/* ── Mobile / reduced motion: lightweight stacked timeline ─────────────────── */
+/* ── Phones & tablets: sticky 3D stage with stage cards scrolling beneath ──── */
+function MobileJourney3D() {
+  const section = useRef<HTMLElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const fill = useRef<HTMLDivElement>(null);
+  const progress = useRef(0);
+  const [active, setActive] = useState(0);
+  const activeRef = useRef(0);
+  const [stageRef, inView] = useInView<HTMLDivElement>('150px');
+
+  useGSAP(
+    () => {
+      // Stage i is "current" when its card's centre crosses the reading line below the 3D box.
+      const half = () => (list.current!.querySelector('li')?.offsetHeight ?? 0) / 2;
+      ScrollTrigger.create({
+        trigger: list.current,
+        start: () => `top+=${half()} 78%`,
+        end: () => `bottom-=${half()} 78%`,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          progress.current = self.progress;
+          if (fill.current) fill.current.style.transform = `scaleX(${self.progress})`;
+          const idx = Math.round(self.progress * (N - 1));
+          if (idx !== activeRef.current) {
+            activeRef.current = idx;
+            setActive(idx);
+          }
+        },
+      });
+    },
+    { scope: section },
+  );
+
+  return (
+    <section ref={section} id="how-it-works" aria-labelledby="journey-title" className="bg-snow pt-24 pb-16">
+      <div className="container-site">
+        <p className="eyebrow text-gold-deep">How It Works</p>
+        <RevealText id="journey-title" lines={['From Your Doorstep', 'to the World.']} className="h-section text-navy mt-5" />
+      </div>
+
+      <div className="container-site relative mt-10">
+        {/* Sticky 3D stage */}
+        <div
+          ref={stageRef}
+          className="bg-navy sticky top-[68px] z-10 h-[min(50svh,440px)] overflow-hidden rounded-[24px] shadow-[0_30px_60px_-30px_rgba(3,16,32,0.55)] md:h-[min(56svh,520px)]"
+        >
+          <div className="absolute inset-0">
+            <Suspense fallback={null}>
+              <JourneyScene3D progress={progress} stages={N} active={inView} mobile />
+            </Suspense>
+          </div>
+          <div
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_45%,transparent_55%,rgba(3,16,32,0.55)_100%)]"
+            aria-hidden
+          />
+          <div className="pointer-events-none absolute top-4 left-4 z-10 pr-4">
+            <p className="text-gold-light text-[0.6rem] font-semibold tracking-[0.25em] uppercase">
+              Fig. {String(active + 1).padStart(2, '0')} — Exploded view
+            </p>
+            <p
+              key={active}
+              className="font-display mt-1 text-[0.95rem] font-semibold text-white motion-safe:animate-[fadeUp_.6s_var(--ease-premium)]"
+            >
+              {journey[active].fig}
+            </p>
+          </div>
+          {/* progress */}
+          <div className="absolute right-4 bottom-4 left-4 z-10" aria-hidden>
+            <div className="relative h-[3px] overflow-hidden rounded-full bg-white/15">
+              <div ref={fill} className="bg-gold absolute inset-0 origin-left" style={{ transform: 'scaleX(0)' }} />
+            </div>
+            <div className="mt-2 flex justify-between">
+              {journey.map((j, i) => (
+                <span
+                  key={j.title}
+                  className={`h-1.5 w-1.5 rounded-full transition-colors duration-500 ${i <= active ? 'bg-gold' : 'bg-white/25'}`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Stage cards scroll underneath the 3D stage */}
+        <ol ref={list} className="relative z-0">
+          {journey.map((j, i) => (
+            <li key={j.title} className="flex min-h-[46svh] items-start pt-6" aria-current={i === active ? 'step' : undefined}>
+              <div
+                className={`w-full rounded-2xl border bg-white p-5 transition-all duration-500 ease-[var(--ease-premium)] ${
+                  i === active
+                    ? 'border-gold/50 opacity-100 shadow-[0_20px_40px_-24px_rgba(3,16,32,0.35)]'
+                    : 'border-ink/8 opacity-45'
+                }`}
+              >
+                <p className="font-display text-gold-deep text-xs font-semibold tracking-[0.2em]">
+                  STAGE {String(i + 1).padStart(2, '0')}
+                </p>
+                <h3 className="font-display text-navy mt-2 text-xl font-semibold">{j.title}</h3>
+                <p className="text-mist mt-2 text-[0.95rem] leading-relaxed">{j.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/** Rough check for phones that can run the 3D scene smoothly. */
+function canRun3D() {
+  const n = navigator as Navigator & { deviceMemory?: number };
+  return (n.hardwareConcurrency ?? 4) >= 4 && (n.deviceMemory ?? 4) >= 3;
+}
+
+/* ── Low-end phones / reduced motion / no WebGL: lightweight stacked timeline ─ */
 function StackedJourney() {
   const section = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -232,11 +345,14 @@ function StackedJourney() {
 export function ParcelJourney() {
   const desktop = useMediaQuery('(min-width: 1024px) and (min-height: 620px)');
   const reduce = useReducedMotion();
-  const pinned = desktop && !reduce;
+  const [capable] = useState(() => hasWebGL() && canRun3D());
+  const mode = reduce ? 'stacked' : desktop ? 'pinned' : capable ? 'mobile3d' : 'stacked';
   // Recalculate other triggers when switching layouts
   useEffect(() => {
     const id = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(id);
-  }, [pinned]);
-  return pinned ? <PinnedJourney /> : <StackedJourney />;
+  }, [mode]);
+  if (mode === 'pinned') return <PinnedJourney />;
+  if (mode === 'mobile3d') return <MobileJourney3D />;
+  return <StackedJourney />;
 }
