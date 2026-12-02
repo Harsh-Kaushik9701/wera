@@ -22,9 +22,11 @@ Everything editable lives in **`src/config/site.ts`**. Nothing in the site inven
 
 | What | Where | Notes |
 |---|---|---|
-| **Logo** | `public/brand/` + `brand.logoLight` / `brand.logoDark` | The uploaded logo wasn't included with the brief, so a neutral text wordmark placeholder is shown. Drop in your SVG/PNG and set the paths — the official logo is then used untouched everywhere (header, menu, preloader, footer). Replace `public/brand/favicon.svg` too. |
-| **Phone, email, address, hours, WhatsApp** | `contact` | WhatsApp: digits only with country code, e.g. `910000000000`. When set, “Chat on WhatsApp” and “Send via WhatsApp” buttons appear automatically. |
-| **Social links** | `socials` | Icons without a URL show as dashed, non-clickable placeholders. |
+| **Logo** | `public/brand/` + `brand.logo` | ✅ Client logo in place (background removed, otherwise unaltered): `wera-logo-480/960.webp`, symbol crop `wera-mark.webp`, favicons and app icons. It is designed for light backgrounds, so on dark areas it sits on a white plate. A vector (SVG) master and a reversed/white version from the logo designer would improve sharpness and allow it on dark backgrounds directly. |
+| **Phone, email, hours, WhatsApp** · **offices** | `contact`, `offices` | ✅ Phone, email, India office and Australia branch added. Still to confirm: opening hours (hidden until set) and that +91 77101 15199 is on WhatsApp. |
+| _(old row)_ | `contact` | WhatsApp: digits only with country code, e.g. `910000000000`. When set, “Chat on WhatsApp” and “Send via WhatsApp” buttons appear automatically. |
+| **Social links** | `socials` | ✅ Instagram and Facebook added. |
+| _(old row)_ | `socials` | Icons without a URL show as dashed, non-clickable placeholders. |
 | **Privacy Policy / Terms** | `legal` | Until set, the footer links open a small “will be published soon” dialog (no broken links). |
 | **Photography** | `media`, `services[].image`, `journey[].image` | Demo images are hot-linked from Unsplash so the build looks complete. Replace with your own licensed, optimised images in `public/media/` (e.g. `'./media/hero.jpg'`). Any image that fails to load falls back to an on-brand navy panel. |
 | **Hero video (optional)** | `media.heroVideo` | e.g. `'./media/hero.mp4'` — muted, looping, 6–12 s, under ~4 MB. The image is used as poster/fallback. |

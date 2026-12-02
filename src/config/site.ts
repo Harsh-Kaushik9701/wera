@@ -31,13 +31,16 @@ export const brand = {
   legalName: 'Wera International Courier Services',
   tagline: 'Next Era of International Courier Services.',
   /**
-   * PLACEHOLDER — put your official logo file in /public/brand/ and set the paths.
-   * e.g. logoLight: './brand/wera-logo-white.svg' (used on dark backgrounds)
-   *      logoDark:  './brand/wera-logo.svg'       (used on light backgrounds)
-   * While empty, a neutral text wordmark is shown instead.
+   * Official logo (supplied by the client, background removed, otherwise unaltered).
+   * The artwork is designed for light backgrounds; on dark areas the site places it on a white plate.
    */
-  logoLight: '',
-  logoDark: '',
+  logo: {
+    src: './brand/wera-logo-480.webp',
+    src2x: './brand/wera-logo-960.webp',
+    width: 1628, // intrinsic aspect ratio of the artwork
+    height: 633,
+  },
+  mark: './brand/wera-mark.webp',
 };
 
 /* ── Backend endpoints ─────────────────────────────────────────────────────── */
@@ -55,19 +58,39 @@ export const endpoints = {
 
 /* ── Contact details (PLACEHOLDERS) ────────────────────────────────────────── */
 export const contact = {
-  phone: '', // e.g. '+91 00000 00000'
-  email: '', // e.g. 'hello@yourdomain.com'
-  address: '', // e.g. 'Office address, City, Postcode, Country'
-  whatsapp: '', // digits only with country code, e.g. '910000000000'
-  hours: '', // e.g. 'Mon–Sat, 9:00–19:00'
+  phone: '+91 77101 15199',
+  email: 'weracourierservices@gmail.com',
+  /** Assumed to be the same as the mobile number — confirm with the client (digits only, with country code). */
+  whatsapp: '917710115199',
+  hours: '', // PLACEHOLDER — e.g. 'Mon–Sat, 9:00–19:00'
 };
 
+/** Offices shown in the contact section, footer and structured data. */
+export const offices = [
+  {
+    label: 'India office',
+    lines: ['Phagwara Road, near Nice Day Mall', 'Punjab 146105', 'India'],
+    phone: '+91 77101 15199',
+    country: 'IN',
+    mapQuery: 'Phagwara Road, near Nice Day Mall, Punjab 146105, India',
+  },
+  {
+    label: 'Australia branch',
+    lines: ['16 Cobalt Street', 'Carole Park QLD 4300', 'Australia'],
+    phone: '+61 404 411 313',
+    country: 'AU',
+    mapQuery: '16 Cobalt Street, Carole Park QLD 4300, Australia',
+  },
+];
+export const mapsLink = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+export const telLink = (phone: string) => `tel:${phone.replace(/[^+\d]/g, '')}`;
+
+/** International carriers Wera books shipments with (names only — carrier logos need their permission). */
+export const courierPartners = ['FedEx', 'DHL', 'UPS', 'DPD'];
+
 export const socials: { label: 'Instagram' | 'Facebook' | 'LinkedIn' | 'X' | 'YouTube'; url: string }[] = [
-  { label: 'Instagram', url: '' },
-  { label: 'Facebook', url: '' },
-  { label: 'LinkedIn', url: '' },
-  { label: 'X', url: '' },
-  { label: 'YouTube', url: '' },
+  { label: 'Instagram', url: 'https://www.instagram.com/wera_international_courier' },
+  { label: 'Facebook', url: 'https://www.facebook.com/share/1JcdZzTchs/' },
 ];
 
 export const legal = {
@@ -256,7 +279,7 @@ export const networkIllustration = {
     { name: 'Oman', region: 'Middle East', lat: 23.59, lng: 58.41 },
     { name: 'Singapore', region: 'Asia-Pacific', lat: 1.35, lng: 103.82 },
     { name: 'Malaysia', region: 'Asia-Pacific', lat: 3.14, lng: 101.69 },
-    { name: 'Australia', region: 'Asia-Pacific', lat: -33.87, lng: 151.21 },
+    { name: 'Australia', region: 'Asia-Pacific', lat: -27.6, lng: 152.93 }, // Wera's Australia branch (Carole Park, QLD)
     { name: 'New Zealand', region: 'Asia-Pacific', lat: -36.85, lng: 174.76 },
   ] as { name: string; region: Region; lat: number; lng: number }[],
 };
@@ -327,7 +350,7 @@ export const faqs = [
   },
   {
     q: 'How do I contact customer support?',
-    a: 'Use the contact form at the bottom of this page, or reach us by phone, email or WhatsApp using the details listed in the contact section.',
+    a: 'Use the contact form at the bottom of this page, call or WhatsApp us on +91 77101 15199, or email weracourierservices@gmail.com. Customers in Australia can also reach our Australia branch on +61 404 411 313.',
   },
 ];
 

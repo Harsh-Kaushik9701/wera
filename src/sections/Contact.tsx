@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowUpRight, Check, CircleAlert, Clock, Info, LoaderCircle, Mail, MapPin, Phone, Send } from 'lucide-react';
-import { contact, endpoints, socials } from '../config/site';
+import { contact, endpoints, mapsLink, offices, socials, telLink } from '../config/site';
 import { submitJson } from '../lib/api';
 import { TextField, TextArea, SelectField, isEmail } from '../components/ui/Field';
 import { RevealText } from '../components/ui/Reveal';
@@ -135,9 +135,9 @@ export function Contact() {
             <ul>
               <Detail
                 icon={<Phone className="h-4 w-4" />}
-                label="Phone"
+                label="Phone & WhatsApp"
                 value={contact.phone}
-                href={`tel:${contact.phone.replace(/\s/g, '')}`}
+                href={telLink(contact.phone)}
                 placeholder="Phone number — to be added"
               />
               <Detail
@@ -147,18 +147,39 @@ export function Contact() {
                 href={`mailto:${contact.email}`}
                 placeholder="Email address — to be added"
               />
-              <Detail
-                icon={<MapPin className="h-4 w-4" />}
-                label="Office"
-                value={contact.address}
-                placeholder="Office address — to be added"
-              />
-              <Detail
-                icon={<Clock className="h-4 w-4" />}
-                label="Hours"
-                value={contact.hours}
-                placeholder="Opening hours — to be added"
-              />
+              {offices.map((o) => (
+                <li key={o.label} className="flex items-start gap-4 border-b border-white/10 py-5 last:border-b-0">
+                  <span className="border-gold/30 text-gold grid h-10 w-10 shrink-0 place-items-center rounded-full border">
+                    <MapPin className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[0.7rem] font-semibold tracking-[0.22em] text-white/45 uppercase">{o.label}</p>
+                    <address className="mt-1 font-semibold text-white not-italic">
+                      {o.lines.map((l) => (
+                        <span key={l} className="block">
+                          {l}
+                        </span>
+                      ))}
+                    </address>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                      <a href={telLink(o.phone)} className="hover:text-gold-light text-white/80 transition">
+                        {o.phone}
+                      </a>
+                      <a
+                        href={mapsLink(o.mapQuery)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-gold-light hover:text-gold transition"
+                      >
+                        Get directions ↗
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              ))}
+              {contact.hours && (
+                <Detail icon={<Clock className="h-4 w-4" />} label="Hours" value={contact.hours} placeholder="" />
+              )}
             </ul>
             <div className="mt-6 flex flex-wrap gap-2.5">
               {socials.map((s) =>
@@ -257,8 +278,23 @@ export function Contact() {
                 <p className="border-gold/35 bg-gold/10 mt-5 flex items-start gap-2 rounded-2xl border p-4 text-sm text-white/85">
                   <Info className="text-gold mt-0.5 h-4 w-4 shrink-0" />
                   <span>
-                    <strong>Online messaging isn’t connected yet, so your message has not been sent.</strong> Please use the
-                    phone, email or WhatsApp details once they’re listed here.
+                    <strong>Online messaging isn’t connected yet, so your message has not been sent.</strong> Please{' '}
+                    <a
+                      className="underline"
+                      href={`https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(f.message)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      send it on WhatsApp
+                    </a>
+                    , call {contact.phone} or email{' '}
+                    <a
+                      className="underline"
+                      href={`mailto:${contact.email}?subject=${encodeURIComponent('Website enquiry')}&body=${encodeURIComponent(f.message)}`}
+                    >
+                      {contact.email}
+                    </a>
+                    .
                   </span>
                 </p>
               )}

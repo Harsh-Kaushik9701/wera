@@ -1,6 +1,6 @@
 import { useRef, useState, type MouseEvent } from 'react';
 import { ArrowUp, X } from 'lucide-react';
-import { brand, contact, legal, nav, services, socials } from '../config/site';
+import { brand, contact, legal, nav, offices, services, socials, telLink } from '../config/site';
 import { Logo } from '../components/ui/Logo';
 import { SocialIcon } from '../components/ui/SocialIcon';
 import { useSmoothScroll } from '../lib/smooth-scroll';
@@ -25,7 +25,7 @@ export function Footer() {
       <div className="container-site">
         <div className="border-gold/20 grid gap-12 border-b pb-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.2fr]">
           <div>
-            <Logo tone="light" />
+            <Logo tone="light" size="lg" />
             <p className="font-display mt-5 max-w-xs text-lg leading-snug text-white">{brand.tagline}</p>
             <div className="mt-6 flex gap-2">
               {socials.map((s) =>
@@ -87,26 +87,21 @@ export function Footer() {
 
           <div>
             <p className="text-gold text-[0.7rem] font-semibold tracking-[0.25em] uppercase">Contact</p>
-            <ul className="mt-5 space-y-3 text-sm break-words">
+            <ul className="mt-5 space-y-4 text-sm break-words">
               <li>
-                {contact.phone ? (
-                  <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className="hover:text-gold-light">
-                    {contact.phone}
-                  </a>
-                ) : (
-                  <span className="text-white/35 italic">Phone — to be added</span>
-                )}
+                <a href={`mailto:${contact.email}`} className="hover:text-gold-light">
+                  {contact.email}
+                </a>
               </li>
-              <li>
-                {contact.email ? (
-                  <a href={`mailto:${contact.email}`} className="hover:text-gold-light">
-                    {contact.email}
+              {offices.map((o) => (
+                <li key={o.label}>
+                  <span className="block text-xs font-semibold text-white/45">{o.label}</span>
+                  <a href={telLink(o.phone)} className="hover:text-gold-light block">
+                    {o.phone}
                   </a>
-                ) : (
-                  <span className="text-white/35 italic">Email — to be added</span>
-                )}
-              </li>
-              <li>{contact.address || <span className="text-white/35 italic">Office address — to be added</span>}</li>
+                  <span className="block text-white/55">{o.lines.join(', ')}</span>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

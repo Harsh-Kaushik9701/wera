@@ -34,7 +34,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Logo tone="light" className="scale-125" />
+              <Logo tone="light" size="xl" />
             </motion.div>
             <div className="h-px w-40 overflow-hidden bg-white/10">
               <motion.div
