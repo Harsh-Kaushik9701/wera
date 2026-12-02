@@ -1,7 +1,7 @@
 import { useRef, type PointerEvent } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
-import { courierPartners, services, type Service } from '../config/site';
+import { services, type Service } from '../config/site';
 import { SmartImage } from '../components/ui/SmartImage';
 import { RevealText } from '../components/ui/Reveal';
 import { gsap, useGSAP } from '../lib/gsap';
@@ -140,7 +140,7 @@ export function Services() {
   );
 
   return (
-    <section id="services" aria-labelledby="services-title" className="relative bg-white pt-24 pb-24 md:pt-32 md:pb-32">
+    <section id="services" aria-labelledby="services-title" className="relative bg-white pt-16 pb-24 md:pt-20 md:pb-32">
       <div className="container-site">
         <div className="grid gap-8 md:grid-cols-[1.3fr_1fr] md:items-end">
           <div>
@@ -161,20 +161,6 @@ export function Services() {
           {services.map((s, i) => (
             <ServiceCard key={s.id} s={s} index={i} />
           ))}
-        </div>
-
-        <div className="border-ink/8 mt-12 flex flex-col gap-4 border-t pt-8 sm:flex-row sm:items-center sm:gap-8">
-          <p className="text-mist max-w-xs text-sm">We book your shipments with leading international carriers:</p>
-          <ul className="flex flex-wrap gap-2.5" aria-label="Courier partners">
-            {courierPartners.map((c) => (
-              <li
-                key={c}
-                className="font-display text-navy border-ink/12 rounded-full border px-5 py-2 text-sm font-semibold tracking-wide"
-              >
-                {c}
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </section>

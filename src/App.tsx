@@ -5,6 +5,7 @@ import { Preloader } from './components/Preloader';
 import { Header } from './sections/Header';
 import { Hero } from './sections/Hero';
 import { TrackingPanel } from './sections/TrackingPanel';
+import { CarrierPartners } from './sections/CarrierPartners';
 import { Services } from './sections/Services';
 import { ParcelJourney } from './sections/ParcelJourney';
 import { GlobalNetwork } from './sections/GlobalNetwork';
@@ -43,6 +44,7 @@ export default function App() {
       <main id="main">
         <Hero ready={ready} />
         <TrackingPanel />
+        <CarrierPartners />
         <Services />
         <ParcelJourney />
         <GlobalNetwork />
