@@ -4,6 +4,7 @@ import { media, brand } from '../config/site';
 import { gsap, useGSAP } from '../lib/gsap';
 import { SmartImage } from '../components/ui/SmartImage';
 import { RevealText, Stagger } from '../components/ui/Reveal';
+import { LogisticsBlueprintBackdrop } from '../components/ui/SectionBackdrops';
 
 const commitments = [
   'Clear, honest information before you book',
@@ -43,7 +44,13 @@ export function About() {
   );
 
   return (
-    <section ref={root} id="about" aria-labelledby="about-title" className="relative overflow-hidden bg-white pt-24 md:pt-32">
+    <section
+      ref={root}
+      id="about"
+      aria-labelledby="about-title"
+      className="relative isolate overflow-hidden bg-white pt-24 md:pt-32"
+    >
+      <LogisticsBlueprintBackdrop />
       <div className="container-site grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
         <div className="relative">
           <div

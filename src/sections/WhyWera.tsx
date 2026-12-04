@@ -1,6 +1,7 @@
 import { useRef, type PointerEvent } from 'react';
 import { reasons } from '../config/site';
 import { RevealText, Stagger } from '../components/ui/Reveal';
+import { OrbitalRadarBackdrop } from '../components/ui/SectionBackdrops';
 
 export function WhyWera() {
   const grid = useRef<HTMLDivElement>(null);
@@ -15,7 +16,12 @@ export function WhyWera() {
   };
 
   return (
-    <section id="why-wera" aria-labelledby="why-title" className="bg-midnight relative overflow-hidden py-24 text-white md:py-32">
+    <section
+      id="why-wera"
+      aria-labelledby="why-title"
+      className="bg-midnight relative isolate overflow-hidden py-24 text-white md:py-32"
+    >
+      <OrbitalRadarBackdrop />
       <div className="grain pointer-events-none absolute inset-0" aria-hidden />
       <div className="container-site relative">
         <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end">

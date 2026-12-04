@@ -6,6 +6,7 @@ import { TextField, TextArea, SelectField, isEmail } from '../components/ui/Fiel
 import { RevealText } from '../components/ui/Reveal';
 import { Button } from '../components/ui/Button';
 import { SocialIcon, WhatsAppIcon } from '../components/ui/SocialIcon';
+import { WorldMapBackdrop } from '../components/ui/WorldMapBackdrop';
 
 function Detail({
   icon,
@@ -79,26 +80,10 @@ export function Contact() {
       aria-labelledby="contact-title"
       className="bg-navy relative isolate overflow-hidden py-24 text-white md:py-32"
     >
-      {/* Animated global routes */}
-      <svg
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-60"
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden
-      >
-        <g fill="none" stroke="#D4AF37" strokeWidth="1" strokeOpacity=".35">
-          <path className="route-dash" d="M-50 700 C 300 420, 700 380, 1500 160" />
-          <path className="route-dash" style={{ animationDelay: '-6s' }} d="M-50 820 C 420 600, 900 640, 1500 420" />
-          <path className="route-dash" style={{ animationDelay: '-12s' }} d="M200 950 C 420 500, 980 300, 1300 -40" />
-        </g>
-        <g fill="#E8CD73">
-          <circle cx="720" cy="392" r="3" />
-          <circle cx="1160" cy="252" r="3" />
-          <circle cx="560" cy="644" r="3" />
-        </g>
-      </svg>
+      {/* Animated world map & global flight routes */}
+      <WorldMapBackdrop tone="dark" intensity="medium" />
       <div
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_20%_10%,rgba(16,61,103,0.8),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_20%_10%,rgba(16,61,103,0.72),transparent_70%)]"
         aria-hidden
       />
 

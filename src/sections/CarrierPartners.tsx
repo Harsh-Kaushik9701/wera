@@ -1,10 +1,12 @@
 import { carriers, showCarrierLogos } from '../config/carriers';
 import { RevealText, Stagger } from '../components/ui/Reveal';
+import { AirCorridorsBackdrop } from '../components/ui/SectionBackdrops';
 
 /** "Ship with" band: the industry-standard carrier logo cloud, directly below the hero. */
 export function CarrierPartners() {
   return (
-    <section aria-labelledby="carriers-title" className="bg-white pt-20 pb-4 md:pt-24">
+    <section aria-labelledby="carriers-title" className="relative isolate overflow-hidden bg-white pt-20 pb-4 md:pt-24">
+      <AirCorridorsBackdrop />
       <div className="container-site">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.5fr)] lg:items-center lg:gap-14">
           <div>

@@ -5,6 +5,7 @@ import { contact, countryCodes, endpoints, shipmentTypes } from '../config/site'
 import { PREFILL_EVENT, submitJson } from '../lib/api';
 import { TextField, SelectField, isEmail, isPhone, isPostal } from '../components/ui/Field';
 import { RevealText } from '../components/ui/Reveal';
+import { WorldMapBackdrop } from '../components/ui/WorldMapBackdrop';
 import { useSmoothScroll } from '../lib/smooth-scroll';
 
 type Data = {
@@ -190,7 +191,8 @@ export function QuoteCalculator() {
   };
 
   return (
-    <section id="quote" aria-labelledby="quote-title" className="relative bg-white py-24 md:py-32">
+    <section id="quote" aria-labelledby="quote-title" className="relative isolate overflow-clip bg-white py-24 md:py-32">
+      <WorldMapBackdrop tone="light" mapStyle="dotted" intensity="medium" />
       <div className="container-site grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
         {/* Intro + progress */}
         <div className="lg:sticky lg:top-28 lg:self-start">

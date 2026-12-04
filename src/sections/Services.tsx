@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { services, type Service } from '../config/site';
 import { SmartImage } from '../components/ui/SmartImage';
 import { RevealText } from '../components/ui/Reveal';
+import { ParcelGridBackdrop } from '../components/ui/SectionBackdrops';
 import { gsap, useGSAP } from '../lib/gsap';
 import { prefillQuote } from '../lib/api';
 import { useSmoothScroll } from '../lib/smooth-scroll';
@@ -140,7 +141,12 @@ export function Services() {
   );
 
   return (
-    <section id="services" aria-labelledby="services-title" className="relative bg-white pt-16 pb-24 md:pt-20 md:pb-32">
+    <section
+      id="services"
+      aria-labelledby="services-title"
+      className="relative isolate overflow-hidden bg-white pt-16 pb-24 md:pt-20 md:pb-32"
+    >
+      <ParcelGridBackdrop />
       <div className="container-site">
         <div className="grid gap-8 md:grid-cols-[1.3fr_1fr] md:items-end">
           <div>

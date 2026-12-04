@@ -35,12 +35,50 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const scrollTo = useCallback((target: string | number) => {
     const el = typeof target === 'string' ? document.querySelector<HTMLElement>(target) : null;
     if (typeof target === 'string' && !el) return;
+
+    const offset = el && el.id === 'home' ? 0 : HEADER_OFFSET;
+    const currentY = window.scrollY;
+    const targetY = Math.max(0, el ? el.getBoundingClientRect().top + currentY + offset : (target as number));
+
     const lenis = lenisRef.current;
     if (lenis) {
-      lenis.scrollTo(el ?? (target as number), { offset: el && el.id === 'home' ? 0 : HEADER_OFFSET, duration: 1.4 });
+      // Check if a section/tab jump crosses a pinned scroll-storytelling section (e.g. #how-it-works).
+      // Skipping straight past the pinned span avoids replaying all 5 stages forward or backward.
+      const isSectionJump = typeof target === 'string' && el !== null;
+      const minY = Math.min(currentY, targetY);
+      const maxY = Math.max(currentY, targetY);
+
+      const crossedPinned = isSectionJump
+        ? ScrollTrigger.getAll().filter((st) => {
+            if (!st.pin) return false;
+            const overlap = Math.min(maxY, st.end) - Math.max(minY, st.start);
+            if (overlap <= 120) return false;
+            // Allow normal scrolling if the user clicked "How It Works" while already inside it
+            const alreadyInsideTarget = el.id === 'how-it-works' && currentY >= st.start - 100 && currentY <= st.end + 100;
+            return !alreadyInsideTarget;
+          })
+        : [];
+
+      if (crossedPinned.length > 0) {
+        crossedPinned.forEach((st) => st.getTween(true)?.kill());
+        const dir = targetY > currentY ? 1 : -1;
+        const approach = Math.min(120, Math.abs(targetY - currentY));
+        let preY = targetY - dir * approach;
+
+        // If jumping UP to #how-it-works from below, keep preY above st.start so Stage 5->1 never replays.
+        if (el?.id === 'how-it-works' && dir < 0) {
+          const earliestStart = Math.min(...crossedPinned.map((st) => st.start));
+          preY = Math.min(preY, Math.max(0, earliestStart - 4));
+        }
+
+        lenis.scrollTo(preY, { immediate: true });
+        ScrollTrigger.update();
+        lenis.scrollTo(targetY, { duration: 0.45 });
+      } else {
+        lenis.scrollTo(el ?? (target as number), { offset, duration: 0.95 });
+      }
     } else {
-      const y = el ? el.getBoundingClientRect().top + window.scrollY + HEADER_OFFSET : (target as number);
-      window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+      window.scrollTo({ top: targetY, behavior: 'auto' });
     }
     if (typeof target === 'string' && target.startsWith('#')) history.replaceState(null, '', target);
   }, []);

@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { faqs } from '../config/site';
 import { RevealText, Stagger } from '../components/ui/Reveal';
 import { Button } from '../components/ui/Button';
+import { JetStreamWavesBackdrop } from '../components/ui/SectionBackdrops';
 
 function Item({ q, a, open, onToggle, index }: { q: string; a: string; open: boolean; onToggle: () => void; index: number }) {
   const id = useId();
@@ -58,7 +59,8 @@ function Item({ q, a, open, onToggle, index }: { q: string; a: string; open: boo
 export function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" aria-labelledby="faq-title" className="bg-snow py-24 md:py-32">
+    <section id="faq" aria-labelledby="faq-title" className="bg-snow relative isolate overflow-clip py-24 md:py-32">
+      <JetStreamWavesBackdrop />
       <div className="container-site grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="eyebrow text-gold-deep">FAQ</p>

@@ -249,7 +249,7 @@ html.lenis body {
   animation: marquee 38s linear infinite;
 }
 
-/* Route lines (contact section) */
+/* Route lines (contact section & world map backdrop) */
 @keyframes dash {
   to {
     stroke-dashoffset: -400;
@@ -258,6 +258,52 @@ html.lenis body {
 .route-dash {
   stroke-dasharray: 2 10;
   animation: dash 22s linear infinite;
+}
+.map-route-dash {
+  animation: dash 28s linear infinite;
+}
+@keyframes map-hub-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%,
+  100% {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+.map-hub-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-hub-pulse 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes radar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.radar-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-spin 70s linear infinite;
+}
+.radar-spin-reverse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-spin 95s linear infinite reverse;
+}
+@keyframes jet-wave-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, -6px, 0);
+  }
+}
+.jet-wave-float {
+  animation: jet-wave-float 11s ease-in-out infinite;
 }
 
 /* Grain overlay to avoid flat/plastic gradients */
@@ -295,6 +341,11 @@ html.lenis body {
   .flight-dot,
   .marquee,
   .route-dash,
+  .map-route-dash,
+  .map-hub-pulse,
+  .radar-spin-slow,
+  .radar-spin-reverse,
+  .jet-wave-float,
   .ken-burns,
   .aircraft-bob {
     animation: none !important;
