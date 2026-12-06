@@ -1,6 +1,83 @@
-import { carriers, showCarrierLogos } from '../config/carriers';
+import { useId } from 'react';
+import { carriers, showCarrierLogos, type Carrier } from '../config/carriers';
 import { RevealText, Stagger } from '../components/ui/Reveal';
 import { AirCorridorsBackdrop } from '../components/ui/SectionBackdrops';
+
+const UPS_SHIELD_BACKING =
+  'M22.12 2.295v11.723c0 2.516-.94 4.645-2.765 6.111-1.549 1.3-6.332 3.429-7.355 3.871-1.023-.442-5.806-2.571-7.355-3.843-1.797-1.465-2.765-3.594-2.765-6.111V2.295C4.756.747 8.074 0 12 0s7.244.747 10.12 2.295z';
+
+function CarrierLogo({ carrier }: { carrier: Carrier }) {
+  const uid = useId().replace(/:/g, '');
+
+  if (carrier.id === 'fedex') {
+    return (
+      <svg
+        viewBox={carrier.viewBox}
+        style={{ height: carrier.height }}
+        className="w-auto transition-transform duration-500 ease-[var(--ease-premium)] group-hover:scale-[1.04]"
+        role="img"
+        aria-label={carrier.name}
+      >
+        <defs>
+          <clipPath id={`${uid}-fed`}>
+            <rect x="0" y="8" width="10.84" height="8" />
+          </clipPath>
+          <clipPath id={`${uid}-ex`}>
+            <rect x="10.84" y="8" width="13.5" height="8" />
+          </clipPath>
+        </defs>
+        <path d={carrier.path} fill="#4D148C" clipPath={`url(#${uid}-fed)`} />
+        <path d={carrier.path} fill="#FF6600" clipPath={`url(#${uid}-ex)`} />
+      </svg>
+    );
+  }
+
+  if (carrier.id === 'dhl') {
+    return (
+      <div className="rounded-lg bg-[#FFCC00] px-3.5 py-2 shadow-[inset_0_0_0_1px_rgba(212,5,17,0.08)] transition-transform duration-500 ease-[var(--ease-premium)] group-hover:scale-[1.04]">
+        <svg
+          viewBox={carrier.viewBox}
+          style={{ height: carrier.height }}
+          className="block w-auto"
+          fill="#D40511"
+          role="img"
+          aria-label={carrier.name}
+        >
+          <path d={carrier.path} />
+        </svg>
+      </div>
+    );
+  }
+
+  if (carrier.id === 'ups') {
+    return (
+      <svg
+        viewBox={carrier.viewBox}
+        style={{ height: carrier.height }}
+        className="w-auto transition-transform duration-500 ease-[var(--ease-premium)] group-hover:scale-[1.04]"
+        role="img"
+        aria-label={carrier.name}
+      >
+        <path d={UPS_SHIELD_BACKING} fill="#FFB500" />
+        <path d={carrier.path} fill="#351C15" />
+      </svg>
+    );
+  }
+
+  // DPD: signature crimson cube + lowercase wordmark
+  return (
+    <div
+      className="flex items-center gap-2 transition-transform duration-500 ease-[var(--ease-premium)] group-hover:scale-[1.04]"
+      role="img"
+      aria-label={carrier.name}
+    >
+      <svg viewBox={carrier.viewBox} style={{ height: carrier.height }} className="w-auto" fill="#DC0032" aria-hidden>
+        <path d={carrier.path} />
+      </svg>
+      <span className="font-display text-[1.65rem] leading-none font-bold tracking-tight text-[#414042]">dpd</span>
+    </div>
+  );
+}
 
 /** "Ship with" band: the industry-standard carrier logo cloud, directly below the hero. */
 export function CarrierPartners() {
@@ -30,16 +107,7 @@ export function CarrierPartners() {
               >
                 <div className="grid h-14 place-items-center">
                   {showCarrierLogos ? (
-                    <svg
-                      viewBox={c.viewBox}
-                      style={{ height: c.height }}
-                      className="text-navy/70 group-hover:text-navy w-auto transition-colors duration-500"
-                      fill="currentColor"
-                      role="img"
-                      aria-label={c.name}
-                    >
-                      <path d={c.path} />
-                    </svg>
+                    <CarrierLogo carrier={c} />
                   ) : (
                     <span className="font-display text-navy text-2xl font-bold tracking-tight">{c.name}</span>
                   )}
