@@ -3,14 +3,18 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "dev:api": "node --env-file-if-exists=.env --experimental-strip-types server/index.ts",
     "dev:all": "node scripts/dev.mjs",
     "start:api": "node --env-file-if-exists=.env --experimental-strip-types server/index.ts",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b",
+    "format": "prettier --write src shared server api"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

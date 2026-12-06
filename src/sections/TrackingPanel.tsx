@@ -1,10 +1,10 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CalendarClock, Check, ChevronDown, CircleAlert, Info, LoaderCircle, MapPin, Package, Search, Truck } from 'lucide-react';
 import type { NormalizedTrackingResponse } from '../../shared/tracking.ts';
 import { trackingStages } from '../config/site';
 import { fetchTracking } from '../lib/api';
-import { useSmoothScroll } from '../lib/smooth-scroll';
+import { useRouter } from '../lib/router';
 
 type State =
   | { s: 'idle' }
@@ -29,17 +29,17 @@ function formatTimestamp(raw?: string): string {
   }).format(new Date(parsed));
 }
 
-export function TrackingPanel() {
+export function TrackingPanel({ standalone = false }: { standalone?: boolean }) {
   const [value, setValue] = useState('');
   const [state, setState] = useState<State>({ s: 'idle' });
   const [expanded, setExpanded] = useState(false);
   const inputId = useId();
   const msgId = useId();
-  const { scrollTo } = useSmoothScroll();
+  const { navigate } = useRouter();
+  const autoChecked = useRef(false);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    const v = value.trim();
+  const runTrack = async (raw: string) => {
+    const v = raw.trim();
     if (!v) return setState({ s: 'invalid', msg: 'Please enter your tracking number.' });
     if (!PATTERN.test(v)) return setState({ s: 'invalid', msg: 'Tracking numbers use 6–34 letters or numbers.' });
     setState({ s: 'loading' });
@@ -59,11 +59,30 @@ export function TrackingPanel() {
     }
   };
 
+  useEffect(() => {
+    if (autoChecked.current || typeof window === 'undefined') return;
+    const param = new URLSearchParams(window.location.search).get('number')?.trim();
+    if (param) {
+      autoChecked.current = true;
+      const upper = param.toUpperCase();
+      setValue(upper);
+      void runTrack(upper);
+    }
+  }, []);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    await runTrack(value);
+  };
+
   const current = state.s === 'found' ? state.stageIndex : -1;
   const invalid = state.s === 'invalid';
 
   return (
-    <div id="track" className="relative z-20 -mt-28 scroll-mt-28 md:-mt-20">
+    <div
+      id="track"
+      className={standalone ? 'bg-snow relative z-20 scroll-mt-28 py-14 md:py-20' : 'relative z-20 -mt-28 scroll-mt-28 md:-mt-20'}
+    >
       <div className="container-site">
         <div className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 p-5 shadow-[0_40px_120px_-40px_rgba(3,16,32,0.55)] backdrop-blur-2xl sm:p-7 lg:p-8">
           <div
@@ -136,10 +155,10 @@ export function TrackingPanel() {
                   <strong className="font-semibold">Live tracking is not available yet.</strong> Our online tracking system hasn’t
                   been connected, so we can’t show a status for <span className="font-semibold">{value.trim()}</span>. Please{' '}
                   <a
-                    href="#contact"
+                    href="/contact"
                     onClick={(e) => {
                       e.preventDefault();
-                      scrollTo('#contact');
+                      navigate('#contact');
                     }}
                     className="text-navy decoration-gold font-semibold underline underline-offset-4"
                   >
@@ -217,7 +236,7 @@ export function TrackingPanel() {
                           <p className="text-navy truncate text-sm font-semibold">
                             {state.tracking.estimatedDelivery?.formatted
                               ? formatTimestamp(state.tracking.estimatedDelivery.date) ||
-                              state.tracking.estimatedDelivery.formatted
+                                state.tracking.estimatedDelivery.formatted
                               : 'Confirmed by carrier soon'}
                           </p>
                         </div>
@@ -243,8 +262,9 @@ export function TrackingPanel() {
                       return (
                         <li key={st.key} className="relative flex items-center gap-4 sm:flex-col sm:text-center">
                           <span
-                            className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border text-xs font-semibold transition ${done ? 'border-gold bg-gold text-midnight' : 'border-ink/15 text-ink/45 bg-white'
-                              }`}
+                            className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border text-xs font-semibold transition ${
+                              done ? 'border-gold bg-gold text-midnight' : 'border-ink/15 text-ink/45 bg-white'
+                            }`}
                           >
                             {done ? <Check className="h-4 w-4" aria-hidden /> : i + 1}
                           </span>

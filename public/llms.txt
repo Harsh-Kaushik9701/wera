@@ -1,0 +1,18 @@
+# Wera International Courier Services
+
+> Next Era of International Courier Services — connecting India and Australia to destinations worldwide via FedEx, DHL, UPS, and DPD.
+
+## Core Pages
+- [Home](https://weracourier.com/): Overview of Wera International Courier Services, tracking, partners, and quote request.
+- [Track Shipment](https://weracourier.com/track): Automatic multi-carrier parcel tracking across FedEx, DHL, UPS, and DPD.
+- [Courier Services](https://weracourier.com/services): International Courier, Express Parcel Delivery, Documents & Personal Parcels, Door-to-Door Delivery, Business & Commercial Shipping, and E-commerce Solutions.
+- [How It Works](https://weracourier.com/how-it-works): Five-stage international parcel journey from booking and doorstep collection to customs and final delivery.
+- [Global Network](https://weracourier.com/network): Worldwide shipping reach across North America, Europe, the Middle East, and Asia-Pacific.
+- [Request a Quote](https://weracourier.com/quote): Four-step international shipping quote form.
+- [About Wera](https://weracourier.com/about): Mission, commitments, and offices in Punjab, India and Queensland, Australia.
+- [FAQ](https://weracourier.com/faq): Answers on booking, tracking, documentation, restricted items, and delivery timelines.
+- [Contact](https://weracourier.com/contact): Phone (+91 77101 15199, +61 404 411 313), email (weracourierservices@gmail.com), and office locations.
+
+## Offices
+- India Office: Phagwara Road, near Nice Day Mall, Punjab 146105, India (+91 77101 15199)
+- Australia Branch: 16 Cobalt Street, Carole Park QLD 4300, Australia (+61 404 411 313)

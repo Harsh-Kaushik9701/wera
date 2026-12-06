@@ -1,12 +1,22 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import '@fontsource-variable/sora';
 import '@fontsource-variable/manrope';
 import './index.css';
 import App from './App';
+import { normalizeRoutePath } from './config/seo';
 
-createRoot(document.getElementById('root')!).render(
+const container = document.getElementById('root')!;
+const initialPath = normalizeRoutePath(window.location.pathname);
+
+const app = (
   <StrictMode>
-    <App />
-  </StrictMode>,
+    <App initialPath={initialPath} />
+  </StrictMode>
 );
+
+if (container.hasChildNodes()) {
+  hydrateRoot(container, app);
+} else {
+  createRoot(container).render(app);
+}

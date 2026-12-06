@@ -32,6 +32,35 @@ loadEnvFile();
 
 const PORT = Number(process.env.TRACK_API_PORT || 8787);
 const MAX_BODY_BYTES = 8 * 1024;
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = Number(process.env.TRACK_RATE_LIMIT || 30);
+
+const rateHits = new Map<string, number[]>();
+
+function isRateLimited(ip: string): { limited: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  const windowStart = now - RATE_WINDOW_MS;
+  const recent = (rateHits.get(ip) ?? []).filter((t) => t > windowStart);
+  if (recent.length >= RATE_MAX_REQUESTS) {
+    rateHits.set(ip, recent);
+    const oldest = recent[0] ?? now;
+    return { limited: true, retryAfterSec: Math.max(1, Math.ceil((oldest + RATE_WINDOW_MS - now) / 1000)) };
+  }
+  recent.push(now);
+  rateHits.set(ip, recent);
+  if (rateHits.size > 2000) {
+    for (const [k, times] of rateHits) {
+      if (times.every((t) => t <= windowStart)) rateHits.delete(k);
+    }
+  }
+  return { limited: false, retryAfterSec: 0 };
+}
+
+function getClientIp(req: IncomingMessage): string {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.trim()) return fwd.split(',')[0].trim();
+  return req.socket.remoteAddress || 'unknown';
+}
 
 function sendJson(res: ServerResponse, status: number, payload: unknown) {
   const body = JSON.stringify(payload);
@@ -39,6 +68,9 @@ function sendJson(res: ServerResponse, status: number, payload: unknown) {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   });
   res.end(body);
 }
@@ -107,6 +139,19 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 405, {
         ok: false,
         error: { code: 'BAD_REQUEST', message: 'Method not allowed. Use POST /api/track.' },
+      });
+      return;
+    }
+
+    const rate = isRateLimited(getClientIp(req));
+    if (rate.limited) {
+      res.setHeader('Retry-After', String(rate.retryAfterSec));
+      sendJson(res, 429, {
+        ok: false,
+        error: {
+          code: 'RATE_LIMITED',
+          message: 'Too many tracking requests. Please wait a moment and try again.',
+        },
       });
       return;
     }

@@ -7,7 +7,7 @@ import { RevealText } from '../components/ui/Reveal';
 import { ParcelGridBackdrop } from '../components/ui/SectionBackdrops';
 import { gsap, useGSAP } from '../lib/gsap';
 import { prefillQuote } from '../lib/api';
-import { useSmoothScroll } from '../lib/smooth-scroll';
+import { useRouter } from '../lib/router';
 import { useFinePointer, useReducedMotion } from '../lib/hooks';
 
 const layout = [
@@ -33,7 +33,7 @@ function ServiceCard({ s, index }: { s: Service; index: number }) {
     [glowX, glowY],
     ([x, y]) => `radial-gradient(420px circle at ${x} ${y}, rgba(212,175,55,0.16), transparent 60%)`,
   );
-  const { scrollTo } = useSmoothScroll();
+  const { navigate } = useRouter();
   const Icon = s.icon;
   const big = index === 0;
 
@@ -89,11 +89,15 @@ function ServiceCard({ s, index }: { s: Service; index: number }) {
         </h3>
         <p className={`mt-3 text-white/70 ${big ? 'max-w-md text-base' : 'text-[0.92rem]'} leading-relaxed`}>{s.description}</p>
         <a
-          href="#quote"
+          href={`/quote?type=${encodeURIComponent(s.quoteType)}`}
           onClick={(e) => {
             e.preventDefault();
-            prefillQuote(s.quoteType);
-            scrollTo('#quote');
+            if (document.querySelector('#quote')) {
+              prefillQuote(s.quoteType);
+              navigate('#quote');
+            } else {
+              navigate(`/quote?type=${encodeURIComponent(s.quoteType)}`);
+            }
           }}
           className="mt-6 inline-flex items-center gap-3 text-sm font-semibold text-white"
           aria-label={`Enquire about ${s.title}`}

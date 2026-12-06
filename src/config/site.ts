@@ -26,6 +26,8 @@ import {
 } from 'lucide-react';
 
 /* ── Brand ─────────────────────────────────────────────────────────────────── */
+export const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://weracourier.com').replace(/\/+$/, '');
+
 export const brand = {
   name: 'Wera',
   legalName: 'Wera International Courier Services',
@@ -35,12 +37,12 @@ export const brand = {
    * The artwork is designed for light backgrounds; on dark areas the site places it on a white plate.
    */
   logo: {
-    src: './brand/wera-logo-480.webp',
-    src2x: './brand/wera-logo-960.webp',
+    src: '/brand/wera-logo-480.webp',
+    src2x: '/brand/wera-logo-960.webp',
     width: 1628, // intrinsic aspect ratio of the artwork
     height: 633,
   },
-  mark: './brand/wera-mark.webp',
+  mark: '/brand/wera-mark.webp',
 };
 
 /* ── Backend endpoints ─────────────────────────────────────────────────────── */
@@ -100,12 +102,12 @@ export const legal = {
 
 /* ── Navigation ────────────────────────────────────────────────────────────── */
 export const nav = [
-  { label: 'Home', href: '#home' },
-  { label: 'Our Services', href: '#services' },
-  { label: 'How It Works', href: '#how-it-works' },
-  { label: 'Global Network', href: '#network' },
-  { label: 'About Us', href: '#about' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', href: '/' },
+  { label: 'Our Services', href: '/services' },
+  { label: 'How It Works', href: '/how-it-works' },
+  { label: 'Global Network', href: '/network' },
+  { label: 'About Us', href: '/about' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 /* ── Media ─────────────────────────────────────────────────────────────────── */
@@ -326,7 +328,7 @@ export const faqs = [
   },
   {
     q: 'How can I track my parcel?',
-    a: 'Once your shipment is booked you will receive a tracking number. Live online tracking is being set up — until it is connected, please contact our support team with your tracking number for an update.',
+    a: 'Once your shipment is booked you will receive a tracking number. Enter it in our Track Shipment tool for automatic live updates across FedEx, DHL, UPS and DPD, or contact our support team for assistance.',
   },
   {
     q: 'How much does international shipping cost?',

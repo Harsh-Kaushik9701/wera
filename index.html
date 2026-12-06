@@ -3,64 +3,74 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Wera International Courier Services — Next Era of International Courier Services</title>
+    <title>Wera International Courier Services — Worldwide Parcel &amp; Document Delivery</title>
     <meta
       name="description"
-      content="Wera connects people and businesses through reliable international courier solutions — from your doorstep to destinations around the world. Request a shipping quote online."
+      content="Reliable international courier services from India and Australia to the world via FedEx, DHL, UPS, and DPD. Track shipments automatically or request a shipping quote."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#031020" />
-    <link rel="icon" href="./brand/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="icon" href="./brand/favicon-48.png" sizes="48x48" type="image/png" />
-    <link rel="apple-touch-icon" href="./brand/apple-touch-icon.png" />
-    <link rel="preload" as="image" href="./brand/wera-logo-480.webp" type="image/webp" />
+    <link rel="canonical" href="https://weracourier.com/" />
+    <link rel="icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/brand/favicon-48.png" sizes="48x48" type="image/png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="/brand/wera-logo-480.webp" type="image/webp" />
 
-    <!-- Open Graph / social preview. Replace og-image.jpg with your own 1200×630 image. -->
+    <!-- Open Graph / social preview -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Wera International Courier Services" />
+    <meta property="og:site_name" content="Wera International Courier Services" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://weracourier.com/" />
+    <meta property="og:title" content="Wera International Courier Services — Worldwide Parcel &amp; Document Delivery" />
     <meta property="og:description" content="Beyond Borders. Delivered with Confidence." />
-    <meta property="og:image" content="./media/og-image.jpg" />
+    <meta property="og:image" content="https://weracourier.com/media/og-image.jpg" />
+    <meta property="og:image:alt" content="Wera International Courier Services" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Hero image preconnect (remove if you self-host all media in /public/media) -->
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
 
-    <script type="application/ld+json">
+    <script id="wera-jsonld" type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Wera International Courier Services",
-        "slogan": "Next Era of International Courier Services",
-        "logo": "./brand/icon-512.png",
-        "email": "weracourierservices@gmail.com",
-        "telephone": "+91 77101 15199",
-        "sameAs": [
-          "https://www.instagram.com/wera_international_courier",
-          "https://www.facebook.com/share/1JcdZzTchs/"
-        ],
-        "location": [
+        "@graph": [
           {
-            "@type": "Place",
-            "name": "Wera International Courier Services – India office",
+            "@type": "Organization",
+            "@id": "https://weracourier.com/#organization",
+            "name": "Wera International Courier Services",
+            "alternateName": "Wera",
+            "url": "https://weracourier.com/",
+            "slogan": "Next Era of International Courier Services.",
+            "logo": {
+              "@type": "ImageObject",
+              "@id": "https://weracourier.com/#logo",
+              "url": "https://weracourier.com/brand/icon-512.png",
+              "width": 512,
+              "height": 512,
+              "caption": "Wera International Courier Services"
+            },
+            "image": "https://weracourier.com/media/og-image.jpg",
+            "email": "weracourierservices@gmail.com",
             "telephone": "+91 77101 15199",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "Phagwara Road, near Nice Day Mall",
-              "addressRegion": "Punjab",
-              "postalCode": "146105",
-              "addressCountry": "IN"
-            }
+            "sameAs": [
+              "https://www.instagram.com/wera_international_courier",
+              "https://www.facebook.com/share/1JcdZzTchs/"
+            ]
           },
           {
-            "@type": "Place",
-            "name": "Wera International Courier Services – Australia branch",
-            "telephone": "+61 404 411 313",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "16 Cobalt Street",
-              "addressLocality": "Carole Park",
-              "addressRegion": "QLD",
-              "postalCode": "4300",
-              "addressCountry": "AU"
+            "@type": "WebSite",
+            "@id": "https://weracourier.com/#website",
+            "url": "https://weracourier.com/",
+            "name": "Wera International Courier Services",
+            "publisher": { "@id": "https://weracourier.com/#organization" },
+            "inLanguage": "en",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://weracourier.com/track?number={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
             }
           }
         ]
@@ -70,7 +80,7 @@
   <body class="bg-midnight">
     <noscript>
       <p style="padding: 24px; color: #fff; font-family: sans-serif">
-        Wera International Courier Services — please enable JavaScript to use the quote form and shipment tracking.
+        Wera International Courier Services — please enable JavaScript to use the interactive quote form and live shipment tracking.
       </p>
     </noscript>
     <div id="root"></div>

@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: './',
+  base: '/',
   server: {
     proxy: {
       '/api': {
@@ -13,5 +13,18 @@ export default defineConfig({
       },
     },
   },
-  build: { target: 'es2022', chunkSizeWarningLimit: 900 },
+  build: {
+    target: 'es2022',
+    chunkSizeWarningLimit: 700,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'three-vendor', test: /node_modules[\\/](three|@react-three|postprocessing|three-stdlib)/ },
+            { name: 'motion-vendor', test: /node_modules[\\/](gsap|@gsap|motion|lenis)/ },
+          ],
+        },
+      },
+    },
+  },
 });

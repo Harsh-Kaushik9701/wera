@@ -52,6 +52,7 @@ export function useInView<T extends Element>(rootMargin = '0px') {
 }
 
 export function hasWebGL() {
+  if (typeof document === 'undefined') return false;
   try {
     const c = document.createElement('canvas');
     return !!(c.getContext('webgl2') || c.getContext('webgl'));

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode, type MouseEvent } from 'react';
 import { gsap } from '../../lib/gsap';
-import { useSmoothScroll } from '../../lib/smooth-scroll';
+import { useRouter } from '../../lib/router';
 
 type Variant = 'gold' | 'ghost-light' | 'ghost-dark' | 'navy';
 
@@ -44,7 +44,7 @@ export function Button({
   ariaLabel,
 }: Props) {
   const wrap = useRef<HTMLSpanElement>(null);
-  const { scrollTo } = useSmoothScroll();
+  const { navigate } = useRouter();
 
   useEffect(() => {
     const el = wrap.current;
@@ -76,9 +76,9 @@ export function Button({
 
   const handleAnchor = (e: MouseEvent) => {
     onClick?.(e);
-    if (href?.startsWith('#')) {
+    if (href && (href.startsWith('#') || href.startsWith('/'))) {
       e.preventDefault();
-      scrollTo(href);
+      navigate(href);
     }
   };
 

@@ -6,7 +6,7 @@ import { PREFILL_EVENT, submitJson } from '../lib/api';
 import { TextField, SelectField, isEmail, isPhone, isPostal } from '../components/ui/Field';
 import { RevealText } from '../components/ui/Reveal';
 import { WorldMapBackdrop } from '../components/ui/WorldMapBackdrop';
-import { useSmoothScroll } from '../lib/smooth-scroll';
+import { useRouter } from '../lib/router';
 
 type Data = {
   originCountry: string;
@@ -83,12 +83,13 @@ export function QuoteCalculator() {
   const [outcome, setOutcome] = useState<Outcome>({ s: 'idle' });
   const [copied, setCopied] = useState(false);
   const card = useRef<HTMLDivElement>(null);
-  const { scrollTo } = useSmoothScroll();
+  const { navigate } = useRouter();
 
   const countries = useMemo(() => {
     let dn: Intl.DisplayNames | null = null;
     try {
-      dn = new Intl.DisplayNames([navigator.language || 'en', 'en'], { type: 'region' });
+      const lang = typeof navigator !== 'undefined' ? navigator.language || 'en' : 'en';
+      dn = new Intl.DisplayNames([lang, 'en'], { type: 'region' });
     } catch {
       /* older browsers fall back to codes */
     }
@@ -96,8 +97,10 @@ export function QuoteCalculator() {
   }, []);
   const countryName = (c: string) => countries.find((x) => x.value === c)?.label ?? c;
 
-  // Pre-fill from service cards
+  // Pre-fill from service cards (event on homepage, or ?type=... on /quote)
   useEffect(() => {
+    const typeParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('type') : null;
+    if (typeParam) setD((p) => ({ ...p, type: typeParam }));
     const on = (e: Event) => {
       const t = (e as CustomEvent<{ shipmentType: string }>).detail?.shipmentType;
       if (t) setD((p) => ({ ...p, type: t }));
@@ -511,10 +514,10 @@ export function QuoteCalculator() {
                                 </a>
                               )}
                               <a
-                                href="#contact"
+                                href="/contact"
                                 onClick={(e) => {
                                   e.preventDefault();
-                                  scrollTo('#contact');
+                                  navigate('#contact');
                                 }}
                                 className="border-ink/15 text-navy hover:border-gold inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition"
                               >

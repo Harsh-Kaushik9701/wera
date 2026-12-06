@@ -4,14 +4,23 @@ import { ArrowUpRight, Menu, Package, X } from 'lucide-react';
 import { nav, brand } from '../config/site';
 import { Logo } from '../components/ui/Logo';
 import { Button } from '../components/ui/Button';
-import { useSmoothScroll } from '../lib/smooth-scroll';
+import { useRouter } from '../lib/router';
+
+const SECTION_HASHES = [
+  { href: '/', selector: '#home' },
+  { href: '/services', selector: '#services' },
+  { href: '/how-it-works', selector: '#how-it-works' },
+  { href: '/network', selector: '#network' },
+  { href: '/about', selector: '#about' },
+  { href: '/contact', selector: '#contact' },
+];
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState('#home');
+  const [scrollActive, setScrollActive] = useState('/');
   const progress = useRef<HTMLDivElement>(null);
-  const { scrollTo, stop, start } = useSmoothScroll();
+  const { path, navigate } = useRouter();
   const menuBtn = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
 
@@ -27,20 +36,24 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Active section highlight: the nav section crossing 40% of the viewport
+  // Active section highlight on homepage; on dedicated routes use current path
   useEffect(() => {
+    if (path !== '/') {
+      setScrollActive(path);
+      return;
+    }
     let raf = 0;
     const compute = () => {
       raf = 0;
       const line = window.innerHeight * 0.4;
-      let current = '';
-      for (const n of nav) {
-        const el = document.querySelector(n.href);
+      let current = '/';
+      for (const s of SECTION_HASHES) {
+        const el = document.querySelector(s.selector);
         if (!el) continue;
         const r = el.getBoundingClientRect();
-        if (r.top <= line && r.bottom > line) current = n.href;
+        if (r.top <= line && r.bottom > line) current = s.href;
       }
-      setActive(current);
+      setScrollActive(current);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(compute);
@@ -53,30 +66,30 @@ export function Header() {
       window.removeEventListener('resize', onScroll);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [path]);
+
+  const active = path === '/' ? scrollActive : path;
 
   // Mobile menu: lock scroll, Esc to close, focus management
   useEffect(() => {
     if (!open) return;
-    stop();
     document.body.style.overflow = 'hidden';
     const t = setTimeout(() => firstLink.current?.focus(), 250);
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
     return () => {
       clearTimeout(t);
-      start();
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
       menuBtn.current?.focus();
     };
-  }, [open, stop, start]);
+  }, [open]);
 
   const go = (e: MouseEvent, href: string) => {
     e.preventDefault();
+    const wasOpen = open;
     setOpen(false);
-    // allow the menu to close & unlock scrolling first
-    setTimeout(() => scrollTo(href), open ? 320 : 0);
+    setTimeout(() => navigate(href), wasOpen ? 320 : 0);
   };
 
   return (
@@ -95,7 +108,7 @@ export function Header() {
         }`}
       >
         <div className="container-site flex items-center justify-between gap-6">
-          <a href="#home" onClick={(e) => go(e, '#home')} className="shrink-0" aria-label={`${brand.legalName} — home`}>
+          <a href="/" onClick={(e) => go(e, '/')} className="shrink-0" aria-label={`${brand.legalName} — home`}>
             <Logo tone="light" />
           </a>
 
@@ -127,14 +140,14 @@ export function Header() {
 
           <div className="flex items-center gap-2">
             <a
-              href="#track"
-              onClick={(e) => go(e, '#track')}
+              href="/track"
+              onClick={(e) => go(e, '/track')}
               className="hover:text-gold-light hidden items-center gap-2 rounded-full px-4 py-2.5 text-[0.84rem] font-semibold text-white/85 transition md:inline-flex"
             >
               <Package className="h-4 w-4" aria-hidden /> Track Shipment
             </a>
             <div className="hidden sm:block">
-              <Button href="#quote" size="sm" className="!h-10">
+              <Button href="/quote" size="sm" className="!h-10">
                 Get a Quote <ArrowUpRight className="h-4 w-4" aria-hidden />
               </Button>
             </div>
@@ -190,7 +203,7 @@ export function Header() {
               className="container-site relative flex flex-1 flex-col justify-center py-6 [@media(max-height:600px)]:justify-start [@media(max-height:600px)]:py-2"
             >
               <ul className="space-y-1">
-                {[...nav, { label: 'Track Shipment', href: '#track' }].map((n, i) => (
+                {[...nav, { label: 'Track Shipment', href: '/track' }].map((n, i) => (
                   <motion.li
                     key={n.href}
                     initial={{ y: 40, opacity: 0 }}
@@ -220,8 +233,8 @@ export function Header() {
                 transition={{ delay: 0.55 }}
               >
                 <a
-                  href="#quote"
-                  onClick={(e) => go(e, '#quote')}
+                  href="/quote"
+                  onClick={(e) => go(e, '/quote')}
                   className="bg-gold text-midnight hover:bg-gold-light inline-flex h-14 items-center gap-2.5 rounded-full px-8 text-[0.95rem] font-semibold transition"
                 >
                   Get a Quote <ArrowUpRight className="h-4 w-4" />
