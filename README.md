@@ -64,10 +64,26 @@ Contact body: `{ name, email, phone, topic, message, submittedAt, source: "websi
 No backend yet? Free/cheap options that accept JSON POSTs: a Netlify/Vercel/Cloudflare serverless function that emails you, Formspree, Basin, Getform, or a Google Apps Script web app. Remember CORS.
 
 ### Tracking API contract
-`GET {VITE_TRACKING_ENDPOINT}?number=WR12345678`
-- `200` → `{ "status": "booked" | "collected" | "in_transit" | "out_for_delivery" | "delivered", "events": [{ "stage": "collected", "time": "12 Mar, 14:20", "location": "Mumbai" }] }`
-- `404` → not found
-Usually a thin proxy in front of your carrier/aggregator API (keeps API keys off the client).
+`POST /api/track` with `{ "trackingNumber": "1Z999AA10123456784" }` (or configure `VITE_TRACKING_ENDPOINT`):
+- `200` → `{ "ok": true, "data": NormalizedTrackingResponse }` containing `trackingNumber`, `carrier`, `status`, `location`, `estimatedDelivery`, and `history`.
+- `400` → invalid tracking number / unsupported format (`INVALID_TRACKING_NUMBER`)
+- `404` → shipment not found across matching carriers (`NOT_FOUND`)
+- `429` → carrier rate limited (`RATE_LIMITED`)
+- `502` / `504` → carrier auth error, API downtime, or timeout (`AUTH_ERROR`, `API_DOWNTIME`, `TIMEOUT`)
+- `503` → no matching carrier credentials configured in `.env` (`CARRIER_NOT_CONFIGURED`)
+
+#### Running the multi-carrier tracking backend locally
+1. Copy `.env.example` → `.env` and fill in your backend API credentials for **FedEx**, **DHL**, **UPS**, and/or **DPD**.
+2. Start both the tracking API server (`http://localhost:8787`) and Vite dev server (`http://localhost:5173`, proxying `/api/*`):
+   ```bash
+   npm run dev:all
+   ```
+   Or run the API server alone with `npm run dev:api`.
+
+#### Adding future carriers (`ABCSTAR`, `Atlantic`, `ShipGlobal`, `M5`, `SME`)
+1. Create `server/tracking/carriers/<carrier>.ts` implementing `CarrierTracker`.
+2. Register the adapter in `server/tracking/registry.ts`.
+3. Enable its detection rule(s) in `server/tracking/config/carrierDetection.ts`.
 
 ---
 

@@ -52,8 +52,8 @@ export const brand = {
 export const endpoints = {
   quote: import.meta.env.VITE_QUOTE_ENDPOINT ?? '',
   contact: import.meta.env.VITE_CONTACT_ENDPOINT ?? '',
-  /** GET {tracking}?number=XXXX → see README "Tracking API contract" */
-  tracking: import.meta.env.VITE_TRACKING_ENDPOINT ?? '',
+  /** POST {tracking} with { trackingNumber } → see README "Tracking API contract" */
+  tracking: import.meta.env.VITE_TRACKING_ENDPOINT || '/api/track',
 };
 
 /* ── Contact details (PLACEHOLDERS) ────────────────────────────────────────── */

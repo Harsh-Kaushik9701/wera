@@ -1,3 +1,4 @@
+import type { NormalizedTrackingResponse, TrackApiResponse, TrackingErrorCode } from '../../shared/tracking.ts';
 import { endpoints, trackingStages } from '../config/site';
 
 export type SubmitOutcome = { kind: 'sent' } | { kind: 'not-configured' } | { kind: 'failed'; message: string };
@@ -18,32 +19,54 @@ export async function submitJson(endpoint: string, payload: unknown): Promise<Su
   }
 }
 
-export type TrackingEvent = { stage: string; time?: string; location?: string; note?: string };
 export type TrackingOutcome =
   | { kind: 'not-configured' }
+  | { kind: 'invalid'; message: string }
   | { kind: 'not-found' }
-  | { kind: 'failed'; message: string }
-  | { kind: 'found'; stageIndex: number; events: TrackingEvent[] };
+  | { kind: 'failed'; code?: TrackingErrorCode; message: string }
+  | { kind: 'found'; stageIndex: number; tracking: NormalizedTrackingResponse };
 
 /**
- * Tracking API contract (see README):
- *   GET {endpoint}?number=ABC123
- *   200 → { status: 'booked'|'collected'|'in_transit'|'out_for_delivery'|'delivered', events?: TrackingEvent[] }
- *   404 → not found
+ * Multi-carrier tracking API contract:
+ *   POST {endpoint}  { trackingNumber: "1Z999AA10123456784" }
+ *   200 → { ok: true, data: NormalizedTrackingResponse }
+ *   4xx/5xx → { ok: false, error: { code, message } }
  */
-export async function fetchTracking(number: string): Promise<TrackingOutcome> {
+export async function fetchTracking(trackingNumber: string): Promise<TrackingOutcome> {
   const endpoint = endpoints.tracking;
   if (!endpoint) return { kind: 'not-configured' };
+
   try {
-    const url = new URL(endpoint, window.location.href);
-    url.searchParams.set('number', number);
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (res.status === 404) return { kind: 'not-found' };
-    if (!res.ok) return { kind: 'failed', message: `Tracking service error (${res.status}).` };
-    const data = (await res.json()) as { status?: string; events?: TrackingEvent[] };
-    const stageIndex = trackingStages.findIndex((s) => s.key === data.status);
-    if (stageIndex < 0) return { kind: 'failed', message: 'Unexpected response from the tracking service.' };
-    return { kind: 'found', stageIndex, events: Array.isArray(data.events) ? data.events : [] };
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ trackingNumber }),
+    });
+
+    const isJson = res.headers.get('content-type')?.includes('application/json');
+    if (!isJson) {
+      // Static hosts / unproxied dev server return HTML/empty responses when backend isn't running
+      if (res.status === 404 || res.status === 405 || res.status >= 500) {
+        return { kind: 'not-configured' };
+      }
+      return { kind: 'failed', message: `Unexpected response from the tracking service (${res.status}).` };
+    }
+
+    const payload = (await res.json()) as TrackApiResponse;
+    if (payload.ok) {
+      const stageIndex = trackingStages.findIndex((s) => s.key === payload.data.status.stage);
+      return {
+        kind: 'found',
+        stageIndex: stageIndex >= 0 ? stageIndex : 2,
+        tracking: payload.data,
+      };
+    }
+
+    const { code, message } = payload.error;
+    if (code === 'CARRIER_NOT_CONFIGURED') return { kind: 'not-configured' };
+    if (code === 'NOT_FOUND') return { kind: 'not-found' };
+    if (code === 'INVALID_TRACKING_NUMBER') return { kind: 'invalid', message };
+    return { kind: 'failed', code, message };
   } catch {
     return { kind: 'failed', message: 'We couldn’t reach the tracking service. Please try again.' };
   }

@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "node --env-file-if-exists=.env --experimental-strip-types server/index.ts",
+    "dev:all": "node scripts/dev.mjs",
+    "start:api": "node --env-file-if-exists=.env --experimental-strip-types server/index.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "format": "prettier --write src"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",
@@ -31,6 +33,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",

@@ -1,8 +1,9 @@
 import { useId, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, ChevronDown, CircleAlert, Info, LoaderCircle, Package, Search } from 'lucide-react';
+import { CalendarClock, Check, ChevronDown, CircleAlert, Info, LoaderCircle, MapPin, Package, Search, Truck } from 'lucide-react';
+import type { NormalizedTrackingResponse } from '../../shared/tracking.ts';
 import { trackingStages } from '../config/site';
-import { fetchTracking, type TrackingEvent } from '../lib/api';
+import { fetchTracking } from '../lib/api';
 import { useSmoothScroll } from '../lib/smooth-scroll';
 
 type State =
@@ -12,9 +13,21 @@ type State =
   | { s: 'unavailable' }
   | { s: 'not-found' }
   | { s: 'error'; msg: string }
-  | { s: 'found'; stageIndex: number; events: TrackingEvent[] };
+  | { s: 'found'; stageIndex: number; tracking: NormalizedTrackingResponse };
 
-const PATTERN = /^[A-Za-z0-9-]{6,30}$/;
+const PATTERN = /^[A-Za-z0-9-\s]{6,40}$/;
+
+function formatTimestamp(raw?: string): string {
+  if (!raw) return '';
+  const parsed = Date.parse(raw);
+  if (Number.isNaN(parsed)) return raw;
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(parsed));
+}
 
 export function TrackingPanel() {
   const [value, setValue] = useState('');
@@ -28,16 +41,20 @@ export function TrackingPanel() {
     e.preventDefault();
     const v = value.trim();
     if (!v) return setState({ s: 'invalid', msg: 'Please enter your tracking number.' });
-    if (!PATTERN.test(v)) return setState({ s: 'invalid', msg: 'Tracking numbers use 6–30 letters, numbers or dashes.' });
+    if (!PATTERN.test(v)) return setState({ s: 'invalid', msg: 'Tracking numbers use 6–34 letters or numbers.' });
     setState({ s: 'loading' });
     const r = await fetchTracking(v);
     if (r.kind === 'not-configured') {
       setState({ s: 'unavailable' });
       setExpanded(true);
-    } else if (r.kind === 'not-found') setState({ s: 'not-found' });
-    else if (r.kind === 'failed') setState({ s: 'error', msg: r.message });
-    else {
-      setState({ s: 'found', stageIndex: r.stageIndex, events: r.events });
+    } else if (r.kind === 'invalid') {
+      setState({ s: 'invalid', msg: r.message });
+    } else if (r.kind === 'not-found') {
+      setState({ s: 'not-found' });
+    } else if (r.kind === 'failed') {
+      setState({ s: 'error', msg: r.message });
+    } else {
+      setState({ s: 'found', stageIndex: r.stageIndex, tracking: r.tracking });
       setExpanded(true);
     }
   };
@@ -60,7 +77,7 @@ export function TrackingPanel() {
               </span>
               <div>
                 <h2 className="font-display text-navy text-xl font-semibold sm:text-2xl">Track your shipment</h2>
-                <p className="text-mist mt-1 text-sm">Enter the tracking number from your booking confirmation.</p>
+                <p className="text-mist mt-1 text-sm">Enter your tracking number — carrier detection is automatic.</p>
               </div>
             </div>
 
@@ -80,7 +97,7 @@ export function TrackingPanel() {
                     setValue(e.target.value.toUpperCase());
                     if (state.s === 'invalid') setState({ s: 'idle' });
                   }}
-                  placeholder="e.g. WR12345678"
+                  placeholder="e.g. 1Z999AA10123456784"
                   autoComplete="off"
                   spellCheck={false}
                   inputMode="text"
@@ -153,7 +170,7 @@ export function TrackingPanel() {
               aria-expanded={expanded}
               className="text-navy/80 hover:text-navy -my-2 flex min-h-11 items-center gap-2 py-2 text-[0.82rem] font-semibold transition"
             >
-              {state.s === 'found' ? 'Shipment progress' : 'How tracking stages appear'}
+              {state.s === 'found' ? 'Shipment progress & history' : 'How tracking stages appear'}
               <ChevronDown className={`h-4 w-4 transition-transform duration-500 ${expanded ? 'rotate-180' : ''}`} aria-hidden />
             </button>
             <AnimatePresence initial={false}>
@@ -165,6 +182,49 @@ export function TrackingPanel() {
                   transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
+                  {state.s === 'found' && (
+                    <div className="border-ink/8 bg-snow/80 mt-4 grid gap-4 rounded-2xl border p-4 sm:grid-cols-3 sm:items-center">
+                      <div className="flex items-center gap-3">
+                        <span className="bg-navy text-gold grid h-9 w-9 shrink-0 place-items-center rounded-xl">
+                          <Truck className="h-4 w-4" aria-hidden />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-mist text-[0.68rem] font-semibold tracking-wider uppercase">Carrier & Status</p>
+                          <p className="text-navy truncate text-sm font-semibold">
+                            {state.tracking.carrier.name} · {state.tracking.status.label}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <span className="border-ink/10 text-navy grid h-9 w-9 shrink-0 place-items-center rounded-xl border bg-white">
+                          <MapPin className="h-4 w-4" aria-hidden />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-mist text-[0.68rem] font-semibold tracking-wider uppercase">Latest Location</p>
+                          <p className="text-navy truncate text-sm font-semibold">
+                            {state.tracking.location?.formatted || 'In transit'}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <span className="border-ink/10 text-navy grid h-9 w-9 shrink-0 place-items-center rounded-xl border bg-white">
+                          <CalendarClock className="h-4 w-4" aria-hidden />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-mist text-[0.68rem] font-semibold tracking-wider uppercase">Estimated Delivery</p>
+                          <p className="text-navy truncate text-sm font-semibold">
+                            {state.tracking.estimatedDelivery?.formatted
+                              ? formatTimestamp(state.tracking.estimatedDelivery.date) ||
+                              state.tracking.estimatedDelivery.formatted
+                              : 'Confirmed by carrier soon'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <ol className="relative mt-6 grid gap-6 pb-2 sm:grid-cols-5 sm:gap-3">
                     <span className="bg-ink/10 absolute top-[15px] right-[10%] left-[10%] hidden h-px sm:block" aria-hidden />
                     {current >= 0 && (
@@ -179,20 +239,21 @@ export function TrackingPanel() {
                     )}
                     {trackingStages.map((st, i) => {
                       const done = i <= current;
-                      const ev = state.s === 'found' ? state.events.find((e) => e.stage === st.key) : undefined;
+                      const ev = state.s === 'found' ? state.tracking.history.find((e) => e.stage === st.key) : undefined;
                       return (
                         <li key={st.key} className="relative flex items-center gap-4 sm:flex-col sm:text-center">
                           <span
-                            className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border text-xs font-semibold transition ${
-                              done ? 'border-gold bg-gold text-midnight' : 'border-ink/15 text-ink/45 bg-white'
-                            }`}
+                            className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border text-xs font-semibold transition ${done ? 'border-gold bg-gold text-midnight' : 'border-ink/15 text-ink/45 bg-white'
+                              }`}
                           >
                             {done ? <Check className="h-4 w-4" aria-hidden /> : i + 1}
                           </span>
                           <div>
                             <p className={`text-sm font-semibold ${done ? 'text-navy' : 'text-ink/60'}`}>{st.label}</p>
                             {ev && (
-                              <p className="text-mist mt-0.5 text-xs">{[ev.time, ev.location].filter(Boolean).join(' · ')}</p>
+                              <p className="text-mist mt-0.5 text-xs">
+                                {[formatTimestamp(ev.timestamp), ev.location].filter(Boolean).join(' · ')}
+                              </p>
                             )}
                             {done && i === current && <span className="sr-only">(current stage)</span>}
                           </div>
@@ -200,6 +261,29 @@ export function TrackingPanel() {
                       );
                     })}
                   </ol>
+
+                  {state.s === 'found' && state.tracking.history.length > 0 && (
+                    <div className="border-ink/8 mt-5 border-t pt-4">
+                      <p className="text-navy mb-3 text-xs font-semibold tracking-[0.16em] uppercase">Tracking History</p>
+                      <ul className="max-h-56 space-y-2.5 overflow-y-auto pr-1">
+                        {state.tracking.history.map((item, idx) => (
+                          <li
+                            key={`${item.timestamp ?? idx}-${item.description}`}
+                            className="border-ink/6 bg-snow/60 flex flex-col justify-between gap-1 rounded-xl border px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:gap-4"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-navy font-semibold">{item.description}</p>
+                              {item.location && <p className="text-mist mt-0.5">{item.location}</p>}
+                            </div>
+                            {item.timestamp && (
+                              <span className="text-mist shrink-0 font-medium">{formatTimestamp(item.timestamp)}</span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   {state.s !== 'found' && (
                     <p className="text-mist mt-3 text-xs">
                       Stages shown for reference only. A real status will appear here once live tracking is connected.
