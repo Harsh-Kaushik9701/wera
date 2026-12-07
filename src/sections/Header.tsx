@@ -45,13 +45,17 @@ export function Header() {
     let raf = 0;
     const compute = () => {
       raf = 0;
-      const line = window.innerHeight * 0.4;
+      const line = window.innerHeight * 0.45;
       let current = '/';
       for (const s of SECTION_HASHES) {
         const el = document.querySelector(s.selector);
         if (!el) continue;
-        const r = el.getBoundingClientRect();
-        if (r.top <= line && r.bottom > line) current = s.href;
+        if (el.getBoundingClientRect().top <= line) {
+          current = s.href;
+        }
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) {
+        current = SECTION_HASHES[SECTION_HASHES.length - 1].href;
       }
       setScrollActive(current);
     };
