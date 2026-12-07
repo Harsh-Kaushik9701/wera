@@ -20,7 +20,7 @@ export const ROUTES: Record<RoutePath, RouteMeta> = {
     label: 'Home',
     title: 'Wera International Courier Services — Worldwide Parcel & Document Delivery',
     description:
-      'Reliable international courier services from India and Australia to the world via FedEx, DHL, UPS, and DPD. Track shipments automatically or request a shipping quote.',
+      'Reliable international courier services from India, Australia, and Canada to the world via FedEx, DHL, UPS, and DPD. Track shipments automatically or request a shipping quote.',
     changefreq: 'weekly',
     priority: '1.0',
   },
@@ -65,9 +65,9 @@ export const ROUTES: Record<RoutePath, RouteMeta> = {
     label: 'Global Network',
     title: 'Global Courier Network & Destinations — Wera Courier',
     description:
-      'Ship from India and Australia to North America, Europe, the Middle East, and Asia-Pacific with Wera International Courier Services.',
+      'Ship from India, Australia, and Canada to North America, Europe, the Middle East, and Asia-Pacific with Wera International Courier Services.',
     eyebrow: 'Worldwide Reach',
-    h1: 'Connecting India and Australia to global destinations.',
+    h1: 'Connecting India, Australia, and Canada to global destinations.',
     lead: 'Explore major international regions served through our trusted courier partner networks.',
     changefreq: 'monthly',
     priority: '0.8',
@@ -87,12 +87,12 @@ export const ROUTES: Record<RoutePath, RouteMeta> = {
   '/about': {
     path: '/about',
     label: 'About Us',
-    title: 'About Wera International Courier Services — India & Australia',
+    title: 'About Wera International Courier Services — India, Australia & Canada',
     description:
-      'Learn about Wera International Courier Services, operating from Punjab, India and Queensland, Australia with clear guidance and dedicated care.',
+      'Learn about Wera International Courier Services, operating from Punjab (India), Queensland (Australia), and Victoria (Canada) with clear guidance and dedicated care.',
     eyebrow: 'About Wera',
     h1: 'A new era of customer-focused international courier care.',
-    lead: 'Operating from Punjab, India and Queensland, Australia with transparent guidance from booking to delivery.',
+    lead: 'Operating from Punjab (India), Queensland (Australia), and Victoria (Canada) with transparent guidance from booking to delivery.',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -111,12 +111,12 @@ export const ROUTES: Record<RoutePath, RouteMeta> = {
   '/contact': {
     path: '/contact',
     label: 'Contact',
-    title: 'Contact Wera Courier — India Office & Australia Branch',
+    title: 'Contact Wera Courier — India, Australia & Canada Branches',
     description:
-      'Contact Wera International Courier Services by phone, WhatsApp, or email, or reach our offices in Punjab, India and Carole Park, Queensland, Australia.',
+      'Contact Wera International Courier Services by phone, WhatsApp, or email, or reach our offices in Punjab (India), Carole Park (Australia), and Victoria (Canada).',
     eyebrow: 'Contact Our Team',
     h1: 'Speak directly with our shipping specialists.',
-    lead: 'Reach our India office or Australia branch for booking help, customs guidance, or parcel updates.',
+    lead: 'Reach our India office, Australia branch, or Canada branch for booking help, customs guidance, or parcel updates.',
     changefreq: 'monthly',
     priority: '0.8',
   },
@@ -140,6 +140,7 @@ export function buildJsonLdGraph(routePath: RoutePath, baseUrl = siteUrl) {
   const canonicalUrl = getCanonicalUrl(routePath, cleanBase);
   const india = offices[0];
   const australia = offices[1];
+  const canada = offices[2];
 
   const graph: Record<string, unknown>[] = [
     {
@@ -178,6 +179,14 @@ export function buildJsonLdGraph(routePath: RoutePath, baseUrl = siteUrl) {
           areaServed: 'AU',
           availableLanguage: ['en'],
         },
+        {
+          '@type': 'ContactPoint',
+          telephone: canada.phone,
+          email: contact.email,
+          contactType: 'customer service',
+          areaServed: 'CA',
+          availableLanguage: ['en'],
+        },
       ],
     },
     {
@@ -189,6 +198,11 @@ export function buildJsonLdGraph(routePath: RoutePath, baseUrl = siteUrl) {
       telephone: india.phone,
       email: contact.email,
       parentOrganization: { '@id': `${cleanBase}/#organization` },
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: 31.3627987,
+        longitude: 76.0350952,
+      },
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'Phagwara Road, near Nice Day Mall',
@@ -213,6 +227,24 @@ export function buildJsonLdGraph(routePath: RoutePath, baseUrl = siteUrl) {
         addressRegion: 'QLD',
         postalCode: '4300',
         addressCountry: 'AU',
+      },
+    },
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${cleanBase}/#canada-branch`,
+      name: `${brand.legalName} — ${canada.label}`,
+      url: `${cleanBase}/contact`,
+      image: `${cleanBase}/media/og-image.jpg`,
+      telephone: canada.phone,
+      email: contact.email,
+      parentOrganization: { '@id': `${cleanBase}/#organization` },
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '725 Queens Ave',
+        addressLocality: 'Victoria',
+        addressRegion: 'BC',
+        postalCode: 'V8T 1M2',
+        addressCountry: 'CA',
       },
     },
     {

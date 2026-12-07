@@ -74,7 +74,7 @@ export const offices = [
     lines: ['Phagwara Road, near Nice Day Mall', 'Punjab 146105', 'India'],
     phone: '+91 77101 15199',
     country: 'IN',
-    mapQuery: 'Phagwara Road, near Nice Day Mall, Punjab 146105, India',
+    mapQuery: '31.3627987,76.0350952',
   },
   {
     label: 'Australia branch',
@@ -82,6 +82,13 @@ export const offices = [
     phone: '+61 404 411 313',
     country: 'AU',
     mapQuery: '16 Cobalt Street, Carole Park QLD 4300, Australia',
+  },
+  {
+    label: 'Canada branch',
+    lines: ['725 Queens Ave', 'Victoria BC V8T 1M2', 'Canada'],
+    phone: '+1 (604) 404-5116',
+    country: 'CA',
+    mapQuery: '725 Queens Ave, Victoria, BC V8T 1M2, Canada',
   },
 ];
 export const mapsLink = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
@@ -352,7 +359,7 @@ export const faqs = [
   },
   {
     q: 'How do I contact customer support?',
-    a: 'Use the contact form at the bottom of this page, call or WhatsApp us on +91 77101 15199, or email weracourierservices@gmail.com. Customers in Australia can also reach our Australia branch on +61 404 411 313.',
+    a: 'Use the contact form at the bottom of this page, call or WhatsApp us on +91 77101 15199, or email weracourierservices@gmail.com. Customers in Australia can reach our Australia branch on +61 404 411 313, and customers in Canada can reach our Canada branch on +1 (604) 404-5116.',
   },
 ];
 

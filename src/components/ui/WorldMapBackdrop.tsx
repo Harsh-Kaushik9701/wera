@@ -64,7 +64,7 @@ type Hub = {
 };
 
 const HUBS: Hub[] = [
-  { id: 'vancouver', label: 'North America West', ...coords(49.3, -123.1) },
+  { id: 'victoria', label: 'Canada Hub', ...coords(48.43, -123.36), primary: true },
   { id: 'nyc', label: 'North America East', ...coords(40.7, -74.0) },
   { id: 'brazil', label: 'South America', ...coords(-23.5, -46.6) },
   { id: 'london', label: 'Europe', ...coords(51.5, -0.1) },

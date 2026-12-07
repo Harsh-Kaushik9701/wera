@@ -86,8 +86,8 @@ export function About() {
           />
           <p className="lead text-mist mt-7">
             Wera is a customer-focused international courier brand committed to making cross-border shipping simpler and more
-            convenient for individuals and businesses. We operate from our office in Punjab, India and our branch in Queensland,
-            Australia, and book shipments with FedEx, DHL, UPS and DPD.
+            convenient for individuals and businesses. We operate from our office in Punjab, India and our branches in Queensland,
+            Australia and Victoria, Canada, and book shipments with FedEx, DHL, UPS and DPD.
           </p>
           <div className="border-gold bg-snow mt-8 rounded-2xl border-l-2 p-6">
             <p className="text-gold-deep text-[0.7rem] font-semibold tracking-[0.25em] uppercase">Our mission</p>
